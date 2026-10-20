@@ -137,7 +137,7 @@ namespace HospitalPharmacyManagement
             int action;
             Console.ForegroundColor = ConsoleColor.Blue;
             Console.WriteLine("\nSelect action\n[0]Create a user\n[1]Modify a user\n[2]Delete a user\n[3]Search a user\n[4]Display all users\n[5]Log out");
-            action = inputInt(0, 4, 2);
+            action = inputInt(0, 5, 2);
 
             switch(action)
             {
