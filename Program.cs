@@ -13,6 +13,7 @@ using System.Net.Security;
 */
 
 
+
 namespace HospitalPharmacyManagement
 {
     internal class Program
@@ -23,16 +24,21 @@ namespace HospitalPharmacyManagement
 
         //temporary values (for the file handling implementation)
 
-        internal static List<Staff> staffs = new List<Staff> { new Administrator() ,new Pharmacists("yow", "Dennis Duterte", "estetik") , new MedicalStaff("jasonxxx", "Jason Alberia", "jakol") };
+        internal static List<Staff> staffs = new List<Staff> { new Administrator(), new MedicalStaff("jakol20", "wow4001", "yawa242"), new MedicalStaff("jakol21", "wow4201", "yawa254"), new MedicalStaff("jakol22", "wow4401", "yawa266"), new MedicalStaff("jakol23", "wow4601", "yawa278"), new MedicalStaff("jakol24", "wow4801", "yawa290"), new MedicalStaff("jakol25", "wow5001", "yawa302"), new MedicalStaff("jakol26", "wow5201", "yawa314"), new MedicalStaff("jakol27", "wow5401", "yawa326"), new MedicalStaff("jakol28", "wow5601", "yawa338"), new MedicalStaff("jakol29", "wow5801", "yawa350"), new MedicalStaff("jakol30", "wow6001", "yawa362"), new MedicalStaff("jakol31", "wow6201", "yawa374"), new MedicalStaff("jakol32", "wow6401", "yawa386"), new MedicalStaff("jakol33", "wow6601", "yawa398"), new MedicalStaff("jakol34", "wow6801", "yawa410"), new MedicalStaff("jakol35", "wow7001", "yawa422"), new MedicalStaff("jakol36", "wow7201", "yawa434"), new MedicalStaff("jakol37", "wow7401", "yawa446"), new MedicalStaff("jakol38", "wow7601", "yawa458"), new MedicalStaff("jakol39", "wow7801", "yawa470") };
 
-        internal static List<Request> requests = new List<Request>();
+        internal static List<Request> pendingRequests = new List<Request> { new Request("jakol20","wow4001","bilat", 200,"pieces", "ward 205") };
+        internal static List<Request> notifFinishedRequests = new List<Request>();
+        internal static List<Stock> stocks = new List<Stock>();
 
         internal static int availableUsernameNumber = 0;
+        internal static int availableStockNumber = 0;
+        internal static int availableRequestNumber = 0;
+        
 
         //authentication values
-        internal static string username;
-        internal static string password;
-        internal static int userIndex;
+        internal static string authUsername;
+        internal static string authPassword;
+        internal static int authUserIndex;
         internal static bool userNameAuthenticated;
             
         
@@ -57,14 +63,14 @@ namespace HospitalPharmacyManagement
                 userNameAuthenticated = false;
                 Console.ForegroundColor= ConsoleColor.White;
                 Console.Write("->");
-                username = Console.ReadLine();
+                authUsername = Console.ReadLine();
 
                 for (int i = 0; i < staffs.Count; i++)
                 {
-                    if (staffs[i].authenticateUsername(username))
+                    if (staffs[i].authenticateUsername(authUsername))
                     {
                         userNameAuthenticated = true;
-                        userIndex = i;
+                        authUserIndex = i;
                         break;
                     }
 
@@ -73,7 +79,7 @@ namespace HospitalPharmacyManagement
                 if (userNameAuthenticated) 
                 {
                     Console.ForegroundColor = ConsoleColor.Blue;
-                    Console.WriteLine($"Enter password for {staffs[userIndex].Username}");
+                    Console.WriteLine($"Enter password for {staffs[authUserIndex].Username}");
                     break;
                 }
                 else
@@ -88,20 +94,20 @@ namespace HospitalPharmacyManagement
             {
                 Console.ForegroundColor = ConsoleColor.White;
                 Console.Write("->");
-                password = inputPassword();
+                authPassword = inputPassword();
 
-                if (staffs[userIndex].authenticatePassword(password))
+                if (staffs[authUserIndex].authenticatePassword(authPassword))
                 {
                     Console.Clear();
                     displayHeader();
                     Console.ForegroundColor = ConsoleColor.Green;
-                    Console.WriteLine($"Welcome, {staffs[userIndex].Name}");
-                    if (staffs[userIndex].IsPharmacist)
+                    Console.WriteLine($"Welcome, {staffs[authUserIndex].Name}");
+                    if (staffs[authUserIndex].IsPharmacist)
                     {
                         Console.WriteLine("Account type: Pharmacist\n");
                         pharmacistsPanel();
                     }
-                    else if(staffs[userIndex].IsAdmin)
+                    else if(staffs[authUserIndex].IsAdmin)
                     {
                         Console.WriteLine("Account type: Administrator\n");
                         administratorPanel();
@@ -130,39 +136,45 @@ namespace HospitalPharmacyManagement
         }
         internal static void medicalStaffPanel()
         {
+            int action;
+            Console.ForegroundColor = ConsoleColor.Blue;
+            Console.WriteLine("\nSelect action\n[0]Send a pharmacy request\n[1]See pending requests\n[2]See completed requests\n[3]Display available items\n[4]Log out");
+            action = inputInt(0, 3, 2);
+            switch (action)
+            {
+
+                default:
+                    authenticate();
+                    break;
+            }
 
         }
         internal static void administratorPanel()
         {
             int action;
             Console.ForegroundColor = ConsoleColor.Blue;
-            Console.WriteLine("\nSelect action\n[0]Create a user\n[1]Modify a user\n[2]Delete a user\n[3]Search a user\n[4]Display all users\n[5]Log out");
-            action = inputInt(0, 5, 2);
+            Console.WriteLine("\nSelect action\n[0]Create a user\n[1]Modify a user\n[2]Modify administrator details\n[3]Delete a user\n[4]Search a user\n[5]Display all user details\n[6]Display all pending request details\n[7]Log out");
+            action = inputInt(0, 7, 2);
 
-            switch(action)
+            string name, username, first_password, second_password; //for creating user
+            string tempName, tempUsername, tempPassword; // used for modifying user and administrator
+            int type , userIndex = 0;
+            bool isExist = false;
+            switch (action)
             {
                 case 0:
-                    string name, username , first_password , second_password;
-                    int type;
-
                     Console.ForegroundColor = ConsoleColor.Blue;
                     Console.WriteLine("Enter name of the user");
-                    Console.ForegroundColor = ConsoleColor.White;
-                    Console.Write("->");
-                    name = Console.ReadLine();
+                    name = inputMandatoryText();
                     while(true)
                     {
                         Console.ForegroundColor = ConsoleColor.Blue;
                         Console.WriteLine("Enter password of the user");
-                        Console.ForegroundColor = ConsoleColor.White;
-                        Console.Write("->");
-                        first_password = Console.ReadLine();
+                        first_password = inputMandatoryText();
 
                         Console.ForegroundColor = ConsoleColor.Blue;
                         Console.WriteLine("Enter password of the user again");
-                        Console.ForegroundColor = ConsoleColor.White;
-                        Console.Write("->");
-                        second_password = Console.ReadLine();
+                        second_password = inputMandatoryText();
 
                         if(string.Equals(first_password, second_password, StringComparison.Ordinal))
                         {
@@ -196,13 +208,254 @@ namespace HospitalPharmacyManagement
                         }
 
                     }
+                    administratorPanel();
+                    break;
+                case 1:
+                    if(staffs.Count == 1)
+                    {
+                        Console.ForegroundColor = ConsoleColor.Red;
+                        Console.WriteLine("There are no users to modify");
+                    }
+                    else 
+                    {
+                        Console.ForegroundColor = ConsoleColor.Blue;
+                        Console.WriteLine("Enter username");
+                        while(true)
+                        {
+                            Console.ForegroundColor = ConsoleColor.White;
+                            Console.Write("->");
+                            tempUsername = Console.ReadLine();
+                            for (int i = 1; i < staffs.Count; i++)
+                            {
+                                if (staffs[i].authenticateUsername(tempUsername))
+                                {
+                                    isExist = true;
+                                    userIndex = i;
+                                    break;
+                                }
 
+                            }
+                            if(isExist)
+                            {
+                                Console.ForegroundColor = ConsoleColor.Green ;
+                                Console.WriteLine($"Modifying details for {staffs[userIndex].Username}");
+
+                                //modifying Name
+                                Console.ForegroundColor = ConsoleColor.Blue;
+                                Console.WriteLine($"Enter new name (leave blank to use current name)");
+                                Console.ForegroundColor = ConsoleColor.White;
+                                Console.Write("->");
+                                tempName = Console.ReadLine();
+                                if (!String.IsNullOrWhiteSpace(tempName))
+                                {
+                                    changeRequestsUser(staffs[authUserIndex].IsAdmin, staffs[userIndex].Username, tempName);
+                                    staffs[userIndex].modifyName(staffs[authUserIndex].IsAdmin, tempName);
+                                }
+
+                                //modifying password
+                                Console.ForegroundColor = ConsoleColor.Blue;
+                                Console.WriteLine($"Enter new password (leave blank to use current password)");
+                                Console.ForegroundColor = ConsoleColor.White;
+                                Console.Write("->");
+                                tempPassword = Console.ReadLine();
+                                if (!String.IsNullOrWhiteSpace(tempPassword))
+                                {
+                                    staffs[userIndex].modifyPassword(staffs[authUserIndex].IsAdmin, tempPassword);
+                                }
+
+                                Console.ForegroundColor= ConsoleColor.Green;
+                                Console.WriteLine("User Modified");
+                                Console.ForegroundColor = ConsoleColor.Blue;
+                                Console.WriteLine("Press any key to continue");
+                                Console.ReadKey();
+                                break;
+
+
+                            }
+                            else 
+                            {
+                                Console.ForegroundColor = ConsoleColor.Red;
+                                Console.WriteLine("Username not found, try again");
+                            }
+
+                        }
+                        
+                    }
+                    administratorPanel();
+                    break;
+                case 2:
+                    Console.ForegroundColor = ConsoleColor.Green;
+                    Console.WriteLine($"Modifying details for administrator");
+
+                    //modifying Name
+                    Console.ForegroundColor = ConsoleColor.Blue;
+                    Console.WriteLine($"Enter new name (leave blank to use current name)");
+                    Console.ForegroundColor = ConsoleColor.White;
+                    Console.Write("->");
+                    tempName = Console.ReadLine();
+                    if (!String.IsNullOrWhiteSpace(tempName))
+                    {
+                        staffs[0].modifyName(staffs[authUserIndex].IsAdmin, tempName);
+                    }
+
+                    //modifying password
+                    Console.ForegroundColor = ConsoleColor.Blue;
+                    Console.WriteLine($"Enter new password (leave blank to use current password)");
+                    Console.ForegroundColor = ConsoleColor.White;
+                    Console.Write("->");
+                    tempPassword = Console.ReadLine();
+                    if (!String.IsNullOrWhiteSpace(tempPassword))
+                    {
+                        staffs[0].modifyPassword(staffs[authUserIndex].IsAdmin, tempPassword);
+                    }
+
+                    Console.ForegroundColor = ConsoleColor.Green;
+                    Console.WriteLine("Administrator Modified");
+                    Console.ForegroundColor = ConsoleColor.Blue;
+                    Console.WriteLine("Press any key to continue");
+                    Console.ReadKey();
+                    administratorPanel();
+                    break;
+                case 3:
+                    if (staffs.Count == 1)
+                    {
+                        Console.ForegroundColor = ConsoleColor.Red;
+                        Console.WriteLine("There are no users to delete");
+                    }
+                    else
+                    {
+                        Console.ForegroundColor = ConsoleColor.Blue;
+                        Console.WriteLine("Enter username");
+                        while (true)
+                        {
+                            Console.ForegroundColor = ConsoleColor.White;
+                            Console.Write("->");
+                            tempUsername = Console.ReadLine();
+                            for (int i = 1; i < staffs.Count; i++)
+                            {
+                                if (staffs[i].authenticateUsername(tempUsername))
+                                {
+                                    isExist = true;
+                                    userIndex = i;
+                                    break;
+                                }
+
+                            }
+                            if (isExist)
+                            {
+                                staffs.RemoveAt(userIndex);
+
+                                Console.ForegroundColor = ConsoleColor.Green;
+                                Console.WriteLine("User deleted");
+                                Console.ForegroundColor = ConsoleColor.Blue;
+                                Console.WriteLine("Press any key to continue");
+                                Console.ReadKey();
+                                break;
+
+
+                            }
+                            else
+                            {
+                                Console.ForegroundColor = ConsoleColor.Red;
+                                Console.WriteLine("Username not found, try again");
+                            }
+
+                        }
+
+                    }
+                    administratorPanel();
+                    break;
+                case 4:
+                    if (staffs.Count == 1)
+                    {
+                        Console.ForegroundColor = ConsoleColor.Red;
+                        Console.WriteLine("There are no users to display");
+                    }
+                    else
+                    {
+                        Console.ForegroundColor = ConsoleColor.Blue;
+                        Console.WriteLine("Enter username");
+                        while (true)
+                        {
+                            Console.ForegroundColor = ConsoleColor.White;
+                            Console.Write("->");
+                            tempUsername = Console.ReadLine();
+                            for (int i = 1; i < staffs.Count; i++)
+                            {
+                                if (staffs[i].authenticateUsername(tempUsername))
+                                {
+                                    isExist = true;
+                                    userIndex = i;
+                                    break;
+                                }
+
+                            }
+                            if (isExist)
+                            {
+                                Console.ForegroundColor = ConsoleColor.Green;
+                                Console.WriteLine("User details\nUsername | Name | Password");
+                                Console.ForegroundColor = ConsoleColor.Yellow;
+                                Console.WriteLine($"{staffs[userIndex].Username} | {staffs[userIndex].Name} | {staffs[userIndex].requestPassword(staffs[authUserIndex].IsAdmin)}");
+                                
+
+                                
+                                break;
+
+
+                            }
+                            else
+                            {
+                                Console.ForegroundColor = ConsoleColor.Red;
+                                Console.WriteLine("Username not found, try again");
+                            }
+
+                        }
+
+                    }
+                    administratorPanel();
+                    break;
+                case 5:
+                    if (staffs.Count == 1)
+                    {
+                        Console.ForegroundColor = ConsoleColor.Red;
+                        Console.WriteLine("There are no users to display");
+                    }
+                    else 
+                    {
+                        Console.ForegroundColor = ConsoleColor.Green;
+                        Console.WriteLine("All user details\nUsername | Name | Password");
+                        Console.ForegroundColor = ConsoleColor.Yellow;
+                        for (int i = 1; i < staffs.Count; i++)
+                        {
+                            Console.WriteLine($"{staffs[i].Username} | {staffs[i].Name} | {staffs[i].requestPassword(staffs[authUserIndex].IsAdmin)}");
+                        }
+                    }
+
+                    administratorPanel();
+                    break;
+                case 6:
+                    if (pendingRequests.Count == 0)
+                    {
+                        Console.ForegroundColor = ConsoleColor.Red;
+                        Console.WriteLine("There are no pending request to display");
+                    }
+                    else
+                    {
+                        Console.ForegroundColor = ConsoleColor.Green;
+                        Console.WriteLine("All pending requests details\nUsername | Name | Item | Quantity | Unit | Room | Date (MM:DD:YYYY) and Time Requested");
+                        Console.ForegroundColor = ConsoleColor.Yellow;
+                        for (int i = 0; i < pendingRequests.Count; i++)
+                        {
+                            Console.WriteLine($"{pendingRequests[i].Username} | {pendingRequests[i].Name} | {pendingRequests[i].ItemRequest} | {pendingRequests[i].Quantity} | {pendingRequests[i].QuantityUnit} | {pendingRequests[i].Room} | {pendingRequests[i].TimeRequested}");
+                        }
+                    }
+                    administratorPanel();
                     break;
                 default:
                     authenticate();
                     break;
             }
-            administratorPanel();
+            
 
         }
 
@@ -221,6 +474,30 @@ namespace HospitalPharmacyManagement
             Console.ForegroundColor = ConsoleColor.Yellow;
             Console.WriteLine("\t\t\t\t\t||\n==================================================\n");
 
+        }
+
+        //Request change methods
+        //methods used for changing details of certain requests when admin modified a user
+        internal static void changeRequestsUser(bool isAdmin ,  string username , string name)
+        {
+            if (isAdmin)
+            {
+                for (int i = 0; i < pendingRequests.Count; i++)
+                {
+                    if (pendingRequests[i].verifyUser(username))
+                    {
+                        pendingRequests[i].Name = name;
+                    }
+                }
+
+                for (int i = 0; i < notifFinishedRequests.Count; i++)
+                {
+                    if (notifFinishedRequests[i].verifyUser(username))
+                    {
+                        notifFinishedRequests[i].Name = name;
+                    }
+                }
+            }
         }
 
 
@@ -484,6 +761,26 @@ namespace HospitalPharmacyManagement
 
             return pass;
         }
+
+        static string inputMandatoryText()
+        {
+            string text = "";
+
+            while (true)
+            {
+                Console.ForegroundColor = ConsoleColor.White;
+                Console.Write("->");
+                text = Console.ReadLine();
+                if (!String.IsNullOrWhiteSpace(text))
+                {
+                    break;
+                }
+                Console.ForegroundColor= ConsoleColor.Red;
+                Console.WriteLine("This field should not be empty");
+            }
+
+            return text;
+        }
     }
 
     internal interface accountSecurity //security interface
@@ -492,7 +789,7 @@ namespace HospitalPharmacyManagement
         bool authenticatePassword(string password);
     }
 
-    internal abstract class Staff : accountSecurity //base class
+    internal abstract class Staff : accountSecurity //base class 
     {
         public bool authenticateUsername(string username)
         {
@@ -527,6 +824,31 @@ namespace HospitalPharmacyManagement
         {
             get { return this.username; }
         }
+        public void modifyName(bool isAdmin, string name)
+        {
+            if (isAdmin)
+            {
+                this.name = name;
+            }
+
+        }
+        public void modifyPassword(bool isAdmin, string password)
+        {
+            if (isAdmin)
+            {
+                this.password = password;
+            }
+
+        }
+
+        public string requestPassword(bool isAdmin)
+        {
+            if(isAdmin)
+            {
+                return this.password;
+            }
+            return "Access denied";
+        }
     }
 
     internal class MedicalStaff : Staff
@@ -557,7 +879,7 @@ namespace HospitalPharmacyManagement
         public Administrator()
         {
             this.isAdmin = true;
-            this.username = "admin";
+            this.username = "administrator";
             this.name = "Reymund";
             this.password = "password";
         }
@@ -573,21 +895,62 @@ namespace HospitalPharmacyManagement
         /*
         itemRequest - name of the item being requested
         room - where to deliver/pickup the item
-        user - who requested the item
+        username - who requested the item (username)
+        name - name of the user
         quantity - how many items needed
         quantityUnit - unit for the quantiy (e.g. pieces)
+        pharmaUsername - who processed the request
+        pharmaName - name of pharmaUsername
          */
-        private string itemRequest, room, user, quantityUnit;
+        private string itemRequest, room, username, name, quantityUnit, pharmaUsername, pharmaName;
         private double quantity;
 
-        public Request(string user, string itemRequest, string room, string quantityUnit, double quantity)
+        private DateTime timeRequested;
+        private DateTime timeCompleted;
+
+        public Request(string username, string name, string itemRequest, double quantity, string quantityUnit, string room  )
         {
             this.itemRequest = itemRequest;
             this.room = room;
-            this.user = user;
+            this.username = username;
             this.quantityUnit = quantityUnit;
             this.quantity = quantity;
-            
+            this.name = name;
+            this.timeRequested = DateTime.Now;
+        }
+
+        public void completeRequest(bool isAccepted , string pharmaUsername , string pharmaName)
+        {
+            this.isAccepted = isAccepted;
+            this.timeCompleted = DateTime.Now;
+            this.pharmaUsername = pharmaUsername;
+            this.pharmaName = pharmaName;
+        }
+
+        public string PharmaUsername
+        {
+            get { return this.pharmaUsername; }
+        }
+
+        public string PharmaName
+        {
+            get { return this.pharmaName; }
+        }
+
+        public string TimeCompleted
+        {
+            get {  return this.timeCompleted.ToString(); }
+        }
+
+        public string TimeRequested
+        {
+            get { return this.timeRequested.ToString(); }
+        }
+
+        public string Name
+        {
+            get { return this.name; }
+            set { this.name = value; }
         }
 
         public string ItemRequest
@@ -600,10 +963,10 @@ namespace HospitalPharmacyManagement
             get { return this.room; }
             set { this.room = value; }
         }
-        public string User
+        public string Username
         {
-            get { return this.user; }
-            set { this.user = value; }
+            get { return this.username; }
+            set { this.username = value; }
         }
         public string QuantityUnit
         {
@@ -625,6 +988,41 @@ namespace HospitalPharmacyManagement
             get { return this.isPending; }
             set { this.isPending = value; }
         }
+
+        public bool verifyUser(string username)
+        {
+            return string.Equals(username, this.username, StringComparison.Ordinal);
+        }
+
+    }
+
+    internal class Stock
+    {
+        private string unit , name;
+        private double quantity;
+
+        public Stock(string name , double quantity , string unit)
+        {
+            this.name = name;
+            this.quantity = quantity;
+            this.unit = unit;
+        }
+
+        public string Name
+        {
+            get { return this.name; }
+        }
+
+        public string Unit
+        {
+            get { return this.unit; }
+        }
+
+        public double Quantity
+        {
+            get { return this.quantity;}
+        }
+
 
     }
     
