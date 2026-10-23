@@ -153,8 +153,13 @@ namespace HospitalPharmacyManagement
         {
             int action;
             Console.ForegroundColor = ConsoleColor.Blue;
+<<<<<<< HEAD
             Console.WriteLine("\nSelect action\n[0]Create a user\n[1]Modify a user\n[2]Modify administrator details\n[3]Delete a user\n[4]Search a user\n[5]Display all user details\n[6]Display all pending request details\n[7]Log out");
             action = inputInt(0, 7, 2);
+=======
+            Console.WriteLine("\nSelect action\n[0]Create a user\n[1]Modify a user\n[2]Delete a user\n[3]Search a user\n[4]Display all users\n[5]Log out");
+            action = inputInt(0, 4, 2);
+>>>>>>> parent of 003c574 (Changes made on admin)
 
             string name, username, first_password, second_password; //for creating user
             string tempName, tempUsername, tempPassword; // used for modifying user and administrator
