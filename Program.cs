@@ -12,7 +12,7 @@ using System.Net.Security;
 2 - with min and max
 */
 
-
+//
 
 namespace HospitalPharmacyManagement
 {
