@@ -24,9 +24,9 @@ namespace HospitalPharmacyManagement
 
         //temporary values (for the file handling implementation)
 
-        internal static List<Staff> staffs = new List<Staff> { new Administrator(), new MedicalStaff("jakol20", "wow4001", "yawa242"), new MedicalStaff("jakol21", "wow4201", "yawa254"), new MedicalStaff("jakol22", "wow4401", "yawa266"), new MedicalStaff("jakol23", "wow4601", "yawa278"), new MedicalStaff("jakol24", "wow4801", "yawa290"), new MedicalStaff("jakol25", "wow5001", "yawa302"), new MedicalStaff("jakol26", "wow5201", "yawa314"), new MedicalStaff("jakol27", "wow5401", "yawa326"), new MedicalStaff("jakol28", "wow5601", "yawa338"), new MedicalStaff("jakol29", "wow5801", "yawa350"), new MedicalStaff("jakol30", "wow6001", "yawa362"), new MedicalStaff("jakol31", "wow6201", "yawa374"), new MedicalStaff("jakol32", "wow6401", "yawa386"), new MedicalStaff("jakol33", "wow6601", "yawa398"), new MedicalStaff("jakol34", "wow6801", "yawa410"), new MedicalStaff("jakol35", "wow7001", "yawa422"), new MedicalStaff("jakol36", "wow7201", "yawa434"), new MedicalStaff("jakol37", "wow7401", "yawa446"), new MedicalStaff("jakol38", "wow7601", "yawa458"), new MedicalStaff("jakol39", "wow7801", "yawa470") };
+        internal static List<Staff> staffs = new List<Staff> { new Administrator(), new Pharmacists("jakol12","Jugo","jakolandennis"), new MedicalStaff("jakol20", "wow4001", "yawa242"), new MedicalStaff("jakol21", "wow4201", "yawa254"), new MedicalStaff("jakol22", "wow4401", "yawa266"), new MedicalStaff("jakol23", "wow4601", "yawa278"), new MedicalStaff("jakol24", "wow4801", "yawa290"), new MedicalStaff("jakol25", "wow5001", "yawa302"), new MedicalStaff("jakol26", "wow5201", "yawa314"), new MedicalStaff("jakol27", "wow5401", "yawa326"), new MedicalStaff("jakol28", "wow5601", "yawa338"), new MedicalStaff("jakol29", "wow5801", "yawa350"), new MedicalStaff("jakol30", "wow6001", "yawa362"), new MedicalStaff("jakol31", "wow6201", "yawa374"), new MedicalStaff("jakol32", "wow6401", "yawa386"), new MedicalStaff("jakol33", "wow6601", "yawa398"), new MedicalStaff("jakol34", "wow6801", "yawa410"), new MedicalStaff("jakol35", "wow7001", "yawa422"), new MedicalStaff("jakol36", "wow7201", "yawa434"), new MedicalStaff("jakol37", "wow7401", "yawa446"), new MedicalStaff("jakol38", "wow7601", "yawa458"), new MedicalStaff("jakol39", "wow7801", "yawa470") };
 
-        internal static List<Request> pendingRequests = new List<Request> { new Request("jakol20","wow4001","bilat", 200,"pieces", "ward 205") };
+        internal static List<Request> pendingRequests = new List<Request> { new Request("bisakol" ,"jakol20","wow4001","bilat", 200,"pieces", "ward 205") };
         internal static List<Request> notifFinishedRequests = new List<Request>();
         internal static List<Stock> stocks = new List<Stock>();
 
@@ -132,6 +132,274 @@ namespace HospitalPharmacyManagement
         //CLI
         internal static void pharmacistsPanel()
         {
+            int action , action2;
+            Console.ForegroundColor = ConsoleColor.Blue;
+            Console.WriteLine("\nSelect action\n[0]Display all pending request details\n[1]Display all stock details\n[2]Create item\n[3]Delete item\n[4]Modify stocks\n[5]Search item\n[6]Log out");
+            action = inputInt(0, 7, 2);
+
+            string item , unit , tempItem , tempUnit;
+            double quantity , tempQuantity;
+            int stockIndex = 0;
+            bool isExist = false;
+            switch(action)
+            {
+                case 0:
+                    if (pendingRequests.Count == 0)
+                    {
+                        Console.ForegroundColor = ConsoleColor.Red;
+                        Console.WriteLine("There are no pending request to display");
+                    }
+                    else
+                    {
+                        Console.ForegroundColor = ConsoleColor.Green;
+                        Console.WriteLine("All pending requests details\nRequest ID | Username | Name | Item | Quantity | Unit | Room | Date (MM:DD:YYYY) and Time Requested");
+                        Console.ForegroundColor = ConsoleColor.Yellow;
+                        for (int i = 0; i < pendingRequests.Count; i++)
+                        {
+                            Console.WriteLine($"{pendingRequests[i].ReqId} | {pendingRequests[i].Username} | {pendingRequests[i].Name} | {pendingRequests[i].ItemRequest} | {pendingRequests[i].Quantity} | {pendingRequests[i].QuantityUnit} | {pendingRequests[i].Room} | {pendingRequests[i].TimeRequested}");
+                        }
+                    }
+                    pharmacistsPanel();
+                    break;
+                case 1:
+                    if (stocks.Count == 0)
+                    {
+                        Console.ForegroundColor = ConsoleColor.Red;
+                        Console.WriteLine("There are no stocks to display");
+                    }
+                    else
+                    {
+                        Console.ForegroundColor = ConsoleColor.Green;
+                        Console.WriteLine("All stock details\nStock ID | Item | Quantity | Unit ");
+                        Console.ForegroundColor = ConsoleColor.Yellow;
+                        for (int i = 0; i < stocks.Count; i++)
+                        {
+                            Console.WriteLine($"{stocks[i].StockId} | {stocks[i].Item} | {stocks[i].Quantity} | {stocks[i].Unit}");
+                        }
+                    }
+                    pharmacistsPanel();
+                    break;
+                case 2:
+                    Console.ForegroundColor = ConsoleColor.Blue;
+                    Console.WriteLine("Enter name of the item");
+                    item = inputMandatoryText();
+
+                    Console.ForegroundColor = ConsoleColor.Blue;
+                    Console.WriteLine("Enter quantity unit");
+                    unit = inputMandatoryText();
+
+                    Console.ForegroundColor = ConsoleColor.Blue;
+                    Console.WriteLine("Enter quantity");
+                    quantity = inputDouble(0,0,0);
+
+                    stocks.Add(new($"stk{availableStockNumber}" , item , quantity , unit));
+                    
+
+                    Console.ForegroundColor = ConsoleColor.Green;
+                    Console.WriteLine("Item registered");
+                    Console.WriteLine($"Stock ID: stk{availableStockNumber}\nItem: {item}\nQuantity: {quantity}\nUnit: {unit}");
+                    availableStockNumber++;
+
+                    pharmacistsPanel();
+                    break;
+                case 3:
+                    if (stocks.Count == 0)
+                    {
+                        Console.ForegroundColor = ConsoleColor.Red;
+                        Console.WriteLine("There are no stocks to delete");
+                    }
+                    else
+                    {
+                        Console.ForegroundColor = ConsoleColor.Blue;
+                        Console.WriteLine("Enter stock ID");
+                        while (true)
+                        {
+                            Console.ForegroundColor = ConsoleColor.White;
+                            Console.Write("->");
+                            tempItem = Console.ReadLine();
+                            for (int i = 0; i < stocks.Count; i++)
+                            {
+                                if (stocks[i].verifyId(tempItem))
+                                {
+                                    isExist = true;
+                                    stockIndex = i;
+                                    break;
+                                }
+
+                            }
+                            if (isExist)
+                            {
+                                stocks.RemoveAt(stockIndex);
+
+                                Console.ForegroundColor = ConsoleColor.Green;
+                                Console.WriteLine("Item deleted");
+                                Console.ForegroundColor = ConsoleColor.Blue;
+                                Console.WriteLine("Press any key to continue");
+                                Console.ReadKey();
+                                break;
+
+
+                            }
+                            else
+                            {
+                                Console.ForegroundColor = ConsoleColor.Red;
+                                Console.WriteLine("Item not found, try again");
+                            }
+
+                        }
+
+                    }
+                    pharmacistsPanel();
+                    break;
+                case 4:
+                    if (stocks.Count == 0)
+                    {
+                        Console.ForegroundColor = ConsoleColor.Red;
+                        Console.WriteLine("There are no stocks to modify");
+                    }
+                    else
+                    {
+                        Console.ForegroundColor = ConsoleColor.Blue;
+                        Console.WriteLine("Enter stock ID");
+                        while (true)
+                        {
+                            Console.ForegroundColor = ConsoleColor.White;
+                            Console.Write("->");
+                            item = Console.ReadLine();
+                            for (int i = 0; i < stocks.Count; i++)
+                            {
+                                if (stocks[i].verifyId(item))
+                                {
+                                    isExist = true;
+                                    stockIndex = i;
+                                    break;
+                                }
+
+                            }
+                            if (isExist)
+                            {
+                                Console.ForegroundColor = ConsoleColor.Green ;
+                                Console.WriteLine($"Modifying details for {stocks[stockIndex].Item}");
+                                Console.ForegroundColor = ConsoleColor.Blue;
+                                Console.WriteLine("Select which property to modify\n[0]Quantity\n[1]Details");
+                                action2 = inputInt(0,1,2);
+
+                                switch(action2)
+                                {
+                                    case 0:
+                                        Console.ForegroundColor = ConsoleColor.Blue;
+                                        Console.WriteLine("Enter value that will be added to the current quantity");
+                                        while(true)
+                                        {
+                                            tempQuantity = inputDouble();
+                                            if((stocks[stockIndex].Quantity + tempQuantity) >= 0)
+                                            {
+                                                break;
+                                            }
+                                            Console.ForegroundColor = ConsoleColor.Red;
+                                            Console.WriteLine("Cannot modify quantity (adding this value will result to a negative quantity)");
+                                        }
+                                        stocks[stockIndex].modifyQuantity(tempQuantity);
+                                        break;
+                                    default:
+                                        //modifying Item
+                                        Console.ForegroundColor = ConsoleColor.Blue;
+                                        Console.WriteLine($"Enter new item name (leave blank to use current name)");
+                                        Console.ForegroundColor = ConsoleColor.White;
+                                        Console.Write("->");
+                                        tempItem = Console.ReadLine();
+                                        if (!String.IsNullOrWhiteSpace(tempItem))
+                                        {
+                                            stocks[stockIndex].modifyItem(tempItem);
+                                        }
+
+                                        //modifying unit
+                                        Console.ForegroundColor = ConsoleColor.Blue;
+                                        Console.WriteLine($"Enter new unit (leave blank to use current unit)");
+                                        Console.ForegroundColor = ConsoleColor.White;
+                                        Console.Write("->");
+                                        tempUnit = Console.ReadLine();
+                                        if (!String.IsNullOrWhiteSpace(tempUnit))
+                                        {
+                                            stocks[stockIndex].modifyUnit(tempUnit);
+                                        }
+                                        
+                                        break;
+                                }
+
+                                Console.ForegroundColor = ConsoleColor.Green;
+                                Console.WriteLine("Item modified");
+                                Console.ForegroundColor = ConsoleColor.Blue;
+                                Console.WriteLine("Press any key to continue");
+                                Console.ReadKey();
+                                break;
+
+
+                            }
+                            else
+                            {
+                                Console.ForegroundColor = ConsoleColor.Red;
+                                Console.WriteLine("Item not found, try again");
+                            }
+
+                        }
+
+                    }
+                    
+
+
+                    pharmacistsPanel();
+                    break;
+                case 5:
+                    if (stocks.Count == 0)
+                    {
+                        Console.ForegroundColor = ConsoleColor.Red;
+                        Console.WriteLine("There are no stocks to display");
+                    }
+                    else
+                    {
+                        Console.ForegroundColor = ConsoleColor.Blue;
+                        Console.WriteLine("Enter stock ID");
+                        while (true)
+                        {
+                            Console.ForegroundColor = ConsoleColor.White;
+                            Console.Write("->");
+                            tempItem = Console.ReadLine();
+                            for (int i = 0; i < stocks.Count; i++)
+                            {
+                                if (stocks[i].verifyId(tempItem))
+                                {
+                                    isExist = true;
+                                    stockIndex = i;
+                                    break;
+                                }
+
+                            }
+                            if (isExist)
+                            {
+                                Console.ForegroundColor = ConsoleColor.Green;
+                                Console.WriteLine("Stock details\nStock ID | Item | Quantity | Unit ");
+                                Console.ForegroundColor = ConsoleColor.Yellow;
+                                Console.WriteLine($"{stocks[stockIndex].StockId} | {stocks[stockIndex].Item} | {stocks[stockIndex].Quantity} | {stocks[stockIndex].Unit}");
+                                break;
+
+                            }
+                            else
+                            {
+                                Console.ForegroundColor = ConsoleColor.Red;
+                                Console.WriteLine("Item not found, try again");
+                            }
+
+                        }
+
+                    }
+                    pharmacistsPanel();
+                    break;
+                default:
+                    
+                    authenticate();
+                    break;
+            }
 
         }
         internal static void medicalStaffPanel()
@@ -397,10 +665,7 @@ namespace HospitalPharmacyManagement
                                 Console.ForegroundColor = ConsoleColor.Yellow;
                                 Console.WriteLine($"{staffs[userIndex].Username} | {staffs[userIndex].Name} | {staffs[userIndex].requestPassword(staffs[authUserIndex].IsAdmin)}");
                                 
-
-                                
                                 break;
-
 
                             }
                             else
@@ -442,11 +707,11 @@ namespace HospitalPharmacyManagement
                     else
                     {
                         Console.ForegroundColor = ConsoleColor.Green;
-                        Console.WriteLine("All pending requests details\nUsername | Name | Item | Quantity | Unit | Room | Date (MM:DD:YYYY) and Time Requested");
+                        Console.WriteLine("All pending requests details\nRequest ID | Username | Name | Item | Quantity | Unit | Room | Date (MM:DD:YYYY) and Time Requested");
                         Console.ForegroundColor = ConsoleColor.Yellow;
                         for (int i = 0; i < pendingRequests.Count; i++)
                         {
-                            Console.WriteLine($"{pendingRequests[i].Username} | {pendingRequests[i].Name} | {pendingRequests[i].ItemRequest} | {pendingRequests[i].Quantity} | {pendingRequests[i].QuantityUnit} | {pendingRequests[i].Room} | {pendingRequests[i].TimeRequested}");
+                            Console.WriteLine($"{pendingRequests[i].ReqId} | {pendingRequests[i].Username} | {pendingRequests[i].Name} | {pendingRequests[i].ItemRequest} | {pendingRequests[i].Quantity} | {pendingRequests[i].QuantityUnit} | {pendingRequests[i].Room} | {pendingRequests[i].TimeRequested}");
                         }
                     }
                     administratorPanel();
@@ -770,7 +1035,7 @@ namespace HospitalPharmacyManagement
             {
                 Console.ForegroundColor = ConsoleColor.White;
                 Console.Write("->");
-                text = Console.ReadLine();
+                text = Console.ReadLine(); 
                 if (!String.IsNullOrWhiteSpace(text))
                 {
                     break;
@@ -901,15 +1166,17 @@ namespace HospitalPharmacyManagement
         quantityUnit - unit for the quantiy (e.g. pieces)
         pharmaUsername - who processed the request
         pharmaName - name of pharmaUsername
+        reqId - request ID
          */
-        private string itemRequest, room, username, name, quantityUnit, pharmaUsername, pharmaName;
+        private string itemRequest, room, username, name, quantityUnit, pharmaUsername, pharmaName , reqId;
         private double quantity;
 
         private DateTime timeRequested;
         private DateTime timeCompleted;
 
-        public Request(string username, string name, string itemRequest, double quantity, string quantityUnit, string room  )
+        public Request(string reqId,string username, string name, string itemRequest, double quantity, string quantityUnit, string room  )
         {
+            this.reqId = reqId;
             this.itemRequest = itemRequest;
             this.room = room;
             this.username = username;
@@ -935,6 +1202,11 @@ namespace HospitalPharmacyManagement
         public string PharmaName
         {
             get { return this.pharmaName; }
+        }
+
+        public string ReqId
+        {
+            get {return this.reqId;}
         }
 
         public string TimeCompleted
@@ -998,19 +1270,44 @@ namespace HospitalPharmacyManagement
 
     internal class Stock
     {
-        private string unit , name;
+        private string unit , item , stockId;
         private double quantity;
 
-        public Stock(string name , double quantity , string unit)
+        public Stock(string stockId, string item , double quantity , string unit)
         {
-            this.name = name;
+            this.stockId = stockId;
+            this.item = item;
             this.quantity = quantity;
             this.unit = unit;
         }
-
-        public string Name
+        
+        public void modifyItem(string item)
         {
-            get { return this.name; }
+            this.item = item;
+        }
+
+        public void modifyUnit(string unit)
+        {
+            
+            this.unit = unit;
+        }
+        public void modifyQuantity(double modValue)
+        {
+            this.quantity += modValue; 
+        }
+        public bool verifyId(string stockId)
+        {
+            return string.Equals(stockId, this.stockId, StringComparison.Ordinal);
+        }
+
+        public string StockId
+        {
+            get{return this.stockId;}
+        }
+
+        public string Item
+        {
+            get { return this.item; }
         }
 
         public string Unit
