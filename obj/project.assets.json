@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "targets": {
     "net10.0": {
       "CsvHelper/33.1.0": {
@@ -51,28 +51,31 @@
     ]
   },
   "packageFolders": {
-    "/home/Reymund/.nuget/packages/": {}
+    "C:\\Users\\Reymund\\.nuget\\packages\\": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "/home/Reymund/GitHub/HospitalPharmacyManagement/HospitalPharmacyManagement.csproj",
+      "projectUniqueName": "C:\\Users\\Reymund\\source\\repos\\HospitalPharmacyManagement\\HospitalPharmacyManagement.csproj",
       "projectName": "HospitalPharmacyManagement",
-      "projectPath": "/home/Reymund/GitHub/HospitalPharmacyManagement/HospitalPharmacyManagement.csproj",
-      "packagesPath": "/home/Reymund/.nuget/packages/",
-      "outputPath": "/home/Reymund/GitHub/HospitalPharmacyManagement/obj/",
+      "projectPath": "C:\\Users\\Reymund\\source\\repos\\HospitalPharmacyManagement\\HospitalPharmacyManagement.csproj",
+      "packagesPath": "C:\\Users\\Reymund\\.nuget\\packages\\",
+      "outputPath": "C:\\Users\\Reymund\\source\\repos\\HospitalPharmacyManagement\\obj\\",
       "projectStyle": "PackageReference",
       "configFilePaths": [
-        "/home/Reymund/.nuget/NuGet/NuGet.Config"
+        "C:\\Users\\Reymund\\AppData\\Roaming\\NuGet\\NuGet.Config",
+        "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
       ],
       "originalTargetFrameworks": [
         "net10.0"
       ],
       "sources": {
+        "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
         "https://api.nuget.org/v3/index.json": {}
       },
       "frameworks": {
         "net10.0": {
+          "framework": "net10.0",
           "targetAlias": "net10.0",
           "projectReferences": {}
         }
@@ -87,10 +90,11 @@
         "auditLevel": "low",
         "auditMode": "all"
       },
-      "SdkAnalysisLevel": "10.0.100"
+      "SdkAnalysisLevel": "10.0.400"
     },
     "frameworks": {
       "net10.0": {
+        "framework": "net10.0",
         "targetAlias": "net10.0",
         "dependencies": {
           "CsvHelper": {
@@ -109,18 +113,12 @@
         ],
         "assetTargetFallback": true,
         "warn": true,
-        "downloadDependencies": [
-          {
-            "name": "Microsoft.AspNetCore.App.Ref",
-            "version": "[10.0.11, 10.0.11]"
-          }
-        ],
         "frameworkReferences": {
           "Microsoft.NETCore.App": {
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "/usr/share/dotnet/sdk/10.0.111/PortableRuntimeIdentifierGraph.json",
+        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.401/PortableRuntimeIdentifierGraph.json",
         "packagesToPrune": {
           "Microsoft.CSharp": "(,4.7.32767]",
           "Microsoft.VisualBasic": "(,10.4.32767]",

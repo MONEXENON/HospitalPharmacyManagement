@@ -1,39 +1,539 @@
 ﻿using CsvHelper;
+using CsvHelper.Configuration;
 using CsvHelper.Configuration.Attributes;
 using HospitalPharmacyManagement;
+using System.ComponentModel.DataAnnotations;
 using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Net.Security;
 
-/*
-0 - with min
-1 - with max
-2 - with min and max
-*/
-
-//
 
 namespace HospitalPharmacyManagement
 {
     internal class Program
     {
+        //file paths
 
-      
+        internal static string userBasePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, @"csvFiles\users.csv");
+        internal static string tempUserBasePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, @"csvFiles\temp_users.csv");
 
+        internal static string availableNumbersPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, @"csvFiles\availableNumbers.csv");
+        internal static string tempAvailableNumbersPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, @"csvFiles\temp_availableNumbers.csv");
 
-        //temporary values (for the file handling implementation)
+        internal static string inventoryPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, @"csvFiles\inventory.csv");
+        internal static string tempInventoryPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, @"csvFiles\temp_inventory.csv");
 
-        internal static List<Staff> staffs = new List<Staff> { new Administrator(), new Pharmacists("jakol12","Jugo","jakolandennis"), new MedicalStaff("jakol20", "wow4001", "yawa242"), new MedicalStaff("jakol21", "wow4201", "yawa254"), new MedicalStaff("jakol22", "wow4401", "yawa266"), new MedicalStaff("jakol23", "wow4601", "yawa278"), new MedicalStaff("jakol24", "wow4801", "yawa290"), new MedicalStaff("jakol25", "wow5001", "yawa302"), new MedicalStaff("jakol26", "wow5201", "yawa314"), new MedicalStaff("jakol27", "wow5401", "yawa326"), new MedicalStaff("jakol28", "wow5601", "yawa338"), new MedicalStaff("jakol29", "wow5801", "yawa350"), new MedicalStaff("jakol30", "wow6001", "yawa362"), new MedicalStaff("jakol31", "wow6201", "yawa374"), new MedicalStaff("jakol32", "wow6401", "yawa386"), new MedicalStaff("jakol33", "wow6601", "yawa398"), new MedicalStaff("jakol34", "wow6801", "yawa410"), new MedicalStaff("jakol35", "wow7001", "yawa422"), new MedicalStaff("jakol36", "wow7201", "yawa434"), new MedicalStaff("jakol37", "wow7401", "yawa446"), new MedicalStaff("jakol38", "wow7601", "yawa458"), new MedicalStaff("jakol39", "wow7801", "yawa470") };
+        internal static string pendingRequestsPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, @"csvFiles\pendingRequests.csv");
+        internal static string tempPendingRequestsPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, @"csvFiles\temp_pendingRequests.csv");
 
-        internal static List<Request> pendingRequests = new List<Request> { new Request("bisakol" ,"jakol20","wow4001","bilat", 200,"pieces", "ward 205") };
+        internal static string notifRequestsPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, @"csvFiles\notifRequests.csv");
+        internal static string tempNotifRequestsPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, @"csvFiles\temp_notifRequests.csv");
+
+        internal static string notifAbortedRequestsPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, @"csvFiles\abortedRequests.csv");
+        internal static string tempNotifAbortedRequestsPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, @"csvFiles\temp_abortedRequests.csv");
+
+        internal static string finishedRequestsPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, @"csvFiles\finishedRequests.csv");
+        internal static string tempFinishedRequestsPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, @"csvFiles\temp_finishedRequests.csv");
+
+        //loaded values
+
+        internal static List<Staff> staffs = new List<Staff> {};
+
+        internal static List<Request> pendingRequests = new List<Request> {};
         internal static List<Request> notifFinishedRequests = new List<Request>();
-        internal static List<Stock> stocks = new List<Stock>();
+        internal static List<Request> notifAbortedRequests = new List<Request>();
+        internal static List<Request> finishedRequests = new List<Request>();
+        internal static List<Stock> stocks = new List<Stock>{};
 
         internal static int availableUsernameNumber = 0;
         internal static int availableStockNumber = 0;
         internal static int availableRequestNumber = 0;
         
+        //file handling methods
+
+        internal static void loadUserBase()
+        {
+
+            Console.ForegroundColor = ConsoleColor.Cyan;
+            Console.WriteLine("Loading users, please wait");
+
+            using (var reader = new StreamReader(userBasePath))
+            using (var csv = new CsvReader(reader, CultureInfo.InvariantCulture))
+            {
+                csv.Read();
+                csv.ReadHeader();
+
+                while (csv.Read())
+                {
+                    string username = csv.GetField<string>("UserName");
+                    string name = csv.GetField<string>("Name");
+                    string password = csv.GetField<string>("Password");
+                    bool isAdmin = csv.GetField<bool>("IsAdmin");
+                    bool isPharmacist = csv.GetField<bool>("IsPharmacist");
+                    if(isAdmin)
+                    {
+                        staffs.Add(new Administrator(username, name, password));
+                    }
+                    else if(isPharmacist) 
+                    {
+                        staffs.Add(new Pharmacists(username, name, password));
+                    }
+                    else
+                    {
+                        staffs.Add(new MedicalStaff(username, name , password));
+                    }
+                }
+
+            }
+
+            Console.ForegroundColor = ConsoleColor.Green;
+            Console.WriteLine("Users loaded\n");
+        }
+        internal static void updateUserBase(bool isAdmin)
+        {
+            Console.ForegroundColor = ConsoleColor.Cyan;
+            Console.WriteLine("Updating userbase, please wait");
+
+            using (var writer = new StreamWriter(tempUserBasePath))
+            using (var csvWriter = new CsvWriter(writer, CultureInfo.InvariantCulture))
+            {
+
+
+                csvWriter.WriteField("UserName");
+                csvWriter.WriteField("Name");
+                csvWriter.WriteField("Password");
+                csvWriter.WriteField("IsAdmin");
+                csvWriter.WriteField("IsPharmacist");
+
+                csvWriter.NextRecord();
+
+                foreach (var staff in staffs)
+                {
+                    csvWriter.WriteField(staff.Username);
+                    csvWriter.WriteField(staff.Name);
+                    csvWriter.WriteField(staff.requestPassword(isAdmin));
+                    csvWriter.WriteField(staff.IsAdmin);
+                    csvWriter.WriteField(staff.IsPharmacist);
+
+                    csvWriter.NextRecord();
+                }
+            }
+
+            File.Delete(userBasePath);
+            File.Move(tempUserBasePath, userBasePath);
+
+            Console.ForegroundColor = ConsoleColor.Green;
+            Console.WriteLine("Userbase updated\n");
+        }
+
+        internal static void loadAvailableNumbers()
+        {
+            Console.ForegroundColor = ConsoleColor.Cyan;
+            Console.WriteLine("Loading available numbers, please wait");
+
+            using (var reader = new StreamReader(availableNumbersPath))
+            using (var csv = new CsvReader(reader, CultureInfo.InvariantCulture))
+            {
+                csv.Read();
+                csv.ReadHeader();
+
+                while (csv.Read())
+                {
+                    availableUsernameNumber = csv.GetField<int>("usernameNumber");
+                    availableStockNumber = csv.GetField<int>("stockNumber");
+                    availableRequestNumber = csv.GetField<int>("requestNumber");
+                    
+                }
+
+            }
+
+            Console.ForegroundColor = ConsoleColor.Green;
+            Console.WriteLine("Available numbers loaded\n");
+        }
+        internal static void updateAvailableNumbers()
+        {
+            Console.ForegroundColor = ConsoleColor.Cyan;
+            Console.WriteLine("Updating available numbers, please wait");
+
+            using (var writer = new StreamWriter(tempAvailableNumbersPath))
+            using (var csvWriter = new CsvWriter(writer, CultureInfo.InvariantCulture))
+            {
+
+
+                csvWriter.WriteField("usernameNumber");
+                csvWriter.WriteField("stockNumber");
+                csvWriter.WriteField("requestNumber");
+
+                csvWriter.NextRecord();
+
+                csvWriter.WriteField(availableUsernameNumber);
+                csvWriter.WriteField(availableStockNumber);
+                csvWriter.WriteField(availableRequestNumber);
+
+                csvWriter.NextRecord();
+
+
+            }
+
+            File.Delete(availableNumbersPath);
+            File.Move(tempAvailableNumbersPath, availableNumbersPath);
+
+            Console.ForegroundColor = ConsoleColor.Green;
+            Console.WriteLine("Available numbers updated\n");
+        }
+
+        internal static void loadInventory()
+        {
+            Console.ForegroundColor = ConsoleColor.Cyan;
+            Console.WriteLine("Loading inventory, please wait");
+
+            using (var reader = new StreamReader(inventoryPath))
+            using (var csv = new CsvReader(reader, CultureInfo.InvariantCulture))
+            {
+                csv.Read();
+                csv.ReadHeader();
+
+                while (csv.Read())
+                {
+                    string stockId = csv.GetField<string>("StockId");
+                    string item = csv.GetField<string>("Item");
+                    double quantity = csv.GetField<double>("Quantity");
+                    string unit = csv.GetField<string>("Unit");
+                    
+                    stocks.Add(new Stock(stockId, item, quantity , unit));
+                    
+                }
+
+            }
+
+            Console.ForegroundColor = ConsoleColor.Green;
+            Console.WriteLine("Inventory loaded\n");
+        }
+        internal static void updateInventory()
+        {
+            Console.ForegroundColor = ConsoleColor.Cyan;
+            Console.WriteLine("Updating inventory, please wait");
+
+            using (var writer = new StreamWriter(tempInventoryPath))
+            using (var csvWriter = new CsvWriter(writer, CultureInfo.InvariantCulture))
+            {
+
+
+                csvWriter.WriteField("StockId");
+                csvWriter.WriteField("Item");
+                csvWriter.WriteField("Quantity");
+                csvWriter.WriteField("Unit");
+
+                csvWriter.NextRecord();
+
+                foreach (var stock in stocks)
+                {
+                    csvWriter.WriteField(stock.StockId);
+                    csvWriter.WriteField(stock.Item);
+                    csvWriter.WriteField(stock.Quantity);
+                    csvWriter.WriteField(stock.Unit);
+
+                    csvWriter.NextRecord();
+                }
+
+            }
+
+            File.Delete(inventoryPath);
+            File.Move(tempInventoryPath, inventoryPath);
+
+            Console.ForegroundColor = ConsoleColor.Green;
+            Console.WriteLine("Inventory updated\n");
+        }
+
+        internal static void loadRequests()
+        {
+            Console.ForegroundColor = ConsoleColor.Cyan;
+            Console.WriteLine("Loading requests, please wait");
+
+            //pending requests
+            using (var reader = new StreamReader(pendingRequestsPath))
+            using (var csv = new CsvReader(reader, CultureInfo.InvariantCulture))
+            {
+                csv.Read();
+                csv.ReadHeader();
+
+                while (csv.Read())
+                {
+                    string reqId = csv.GetField<string>("ReqId");
+                    string username = csv.GetField<string>("Username");
+                    string name = csv.GetField<string>("Name");
+                    string stkId = csv.GetField<string>("StkId");
+                    string itemRequest = csv.GetField<string>("ItemRequest");
+                    double quantity = csv.GetField<double>("Quantity");
+                    string quantityUnit = csv.GetField<string>("QuantityUnit");
+                    string room = csv.GetField<string>("Room");
+                    DateTime timeRequested = csv.GetField<DateTime>("TimeRequested");
+
+                    pendingRequests.Add(new Request(reqId, username, name, stkId, itemRequest, quantity, quantityUnit, room, timeRequested));
+
+                }
+
+            }
+
+            //notif requests
+            using (var reader = new StreamReader(notifRequestsPath))
+            using (var csv = new CsvReader(reader, CultureInfo.InvariantCulture))
+            {
+                csv.Read();
+                csv.ReadHeader();
+
+                while (csv.Read())
+                {
+                    string reqId = csv.GetField<string>("ReqId");
+                    string username = csv.GetField<string>("Username");
+                    string name = csv.GetField<string>("Name");
+                    string stkId = csv.GetField<string>("StkId");
+                    string itemRequest = csv.GetField<string>("ItemRequest");
+                    double quantity = csv.GetField<double>("Quantity");
+                    string quantityUnit = csv.GetField<string>("QuantityUnit");
+                    string room = csv.GetField<string>("Room");
+                    DateTime timeRequested = csv.GetField<DateTime>("TimeRequested");
+                    bool isAccepted = csv.GetField<bool>("IsAccepted");
+                    string pharmaUsername = csv.GetField<string>("PharmaUsername");
+                    string pharmaName = csv.GetField<string>("PharmaName");
+                    DateTime timeCompleted = csv.GetField<DateTime>("TimeCompleted");
+
+
+                    notifFinishedRequests.Add(new Request(reqId, username, name, stkId, itemRequest, quantity, quantityUnit, room , timeRequested , isAccepted , pharmaUsername , pharmaName, timeCompleted));
+
+                }
+
+            }
+
+            //aborted requests
+            using (var reader = new StreamReader(notifRequestsPath))
+            using (var csv = new CsvReader(reader, CultureInfo.InvariantCulture))
+            {
+                csv.Read();
+                csv.ReadHeader();
+
+                while (csv.Read())
+                {
+                    string reqId = csv.GetField<string>("ReqId");
+                    string username = csv.GetField<string>("Username");
+                    string name = csv.GetField<string>("Name");
+                    string stkId = csv.GetField<string>("StkId");
+                    string itemRequest = csv.GetField<string>("ItemRequest");
+                    double quantity = csv.GetField<double>("Quantity");
+                    string quantityUnit = csv.GetField<string>("QuantityUnit");
+                    string room = csv.GetField<string>("Room");
+                    DateTime timeRequested = csv.GetField<DateTime>("TimeRequested");
+                    bool isAccepted = csv.GetField<bool>("IsAccepted");
+                    string pharmaUsername = csv.GetField<string>("PharmaUsername");
+                    string pharmaName = csv.GetField<string>("PharmaName");
+                    DateTime timeCompleted = csv.GetField<DateTime>("TimeCompleted");
+
+
+                    notifAbortedRequests.Add(new Request(reqId, username, name, stkId, itemRequest, quantity, quantityUnit, room, timeRequested, isAccepted, pharmaUsername, pharmaName, timeCompleted));
+
+                }
+
+            }
+
+
+
+
+            Console.ForegroundColor = ConsoleColor.Green;
+            Console.WriteLine("Requests loaded\n");
+        }
+        internal static void updateRequests()
+        {
+            Console.ForegroundColor = ConsoleColor.Cyan;
+            Console.WriteLine("Updating requests, please wait");
+
+            //pending requests
+            using (var writer = new StreamWriter(tempPendingRequestsPath))
+            using (var csvWriter = new CsvWriter(writer, CultureInfo.InvariantCulture))
+            {
+
+
+                csvWriter.WriteField("ReqId");
+                csvWriter.WriteField("Username");
+                csvWriter.WriteField("Name");
+                csvWriter.WriteField("StkId");
+
+                csvWriter.WriteField("ItemRequest");
+                csvWriter.WriteField("Quantity");
+                csvWriter.WriteField("QuantityUnit");
+
+                csvWriter.WriteField("Room");
+                csvWriter.WriteField("TimeRequested");
+
+                csvWriter.NextRecord();
+
+                foreach (var request in pendingRequests)
+                {
+                    csvWriter.WriteField(request.ReqId);
+                    csvWriter.WriteField(request.Username);
+                    csvWriter.WriteField(request.Name);
+                    csvWriter.WriteField(request.StkId);
+                    csvWriter.WriteField(request.ItemRequest);
+                    csvWriter.WriteField(request.Quantity);
+                    csvWriter.WriteField(request.QuantityUnit);
+                    csvWriter.WriteField(request.Room);
+                    csvWriter.WriteField(request.TimeRequested);
+
+                    csvWriter.NextRecord();
+                }
+
+            }
+            File.Delete(pendingRequestsPath);
+            File.Move(tempPendingRequestsPath, pendingRequestsPath);
+
+            //notif requests
+            using (var writer = new StreamWriter(tempNotifRequestsPath))
+            using (var csvWriter = new CsvWriter(writer, CultureInfo.InvariantCulture))
+            {
+
+
+                csvWriter.WriteField("ReqId");
+                csvWriter.WriteField("Username");
+                csvWriter.WriteField("Name");
+                csvWriter.WriteField("StkId");
+
+                csvWriter.WriteField("ItemRequest");
+                csvWriter.WriteField("Quantity");
+                csvWriter.WriteField("QuantityUnit");
+
+                csvWriter.WriteField("Room");
+                csvWriter.WriteField("TimeRequested");
+                csvWriter.WriteField("IsAccepted");
+
+                csvWriter.WriteField("PharmaUsername");
+                csvWriter.WriteField("PharmaName");
+                csvWriter.WriteField("TimeCompleted");
+
+                csvWriter.NextRecord();
+
+                foreach (var request in notifFinishedRequests)
+                {
+                    csvWriter.WriteField(request.ReqId);
+                    csvWriter.WriteField(request.Username);
+                    csvWriter.WriteField(request.Name);
+                    csvWriter.WriteField(request.StkId);
+                    csvWriter.WriteField(request.ItemRequest);
+                    csvWriter.WriteField(request.Quantity);
+                    csvWriter.WriteField(request.QuantityUnit);
+                    csvWriter.WriteField(request.Room);
+                    csvWriter.WriteField(request.TimeRequested);
+                    csvWriter.WriteField(request.IsAccepted);
+                    csvWriter.WriteField(request.PharmaUsername);
+                    csvWriter.WriteField(request.PharmaName);
+                    csvWriter.WriteField(request.TimeCompleted);
+
+                    csvWriter.NextRecord();
+                }
+
+            }
+            File.Delete(notifRequestsPath);
+            File.Move(tempNotifRequestsPath, notifRequestsPath);
+
+            //aborted requests
+            using (var writer = new StreamWriter(tempNotifAbortedRequestsPath))
+            using (var csvWriter = new CsvWriter(writer, CultureInfo.InvariantCulture))
+            {
+
+
+                csvWriter.WriteField("ReqId");
+                csvWriter.WriteField("Username");
+                csvWriter.WriteField("Name");
+                csvWriter.WriteField("StkId");
+
+                csvWriter.WriteField("ItemRequest");
+                csvWriter.WriteField("Quantity");
+                csvWriter.WriteField("QuantityUnit");
+
+                csvWriter.WriteField("Room");
+                csvWriter.WriteField("TimeRequested");
+                csvWriter.WriteField("IsAccepted");
+
+                csvWriter.WriteField("PharmaUsername");
+                csvWriter.WriteField("PharmaName");
+                csvWriter.WriteField("TimeCompleted");
+
+                csvWriter.NextRecord();
+
+                foreach (var request in notifFinishedRequests)
+                {
+                    csvWriter.WriteField(request.ReqId);
+                    csvWriter.WriteField(request.Username);
+                    csvWriter.WriteField(request.Name);
+                    csvWriter.WriteField(request.StkId);
+                    csvWriter.WriteField(request.ItemRequest);
+                    csvWriter.WriteField(request.Quantity);
+                    csvWriter.WriteField(request.QuantityUnit);
+                    csvWriter.WriteField(request.Room);
+                    csvWriter.WriteField(request.TimeRequested);
+                    csvWriter.WriteField(request.IsAccepted);
+                    csvWriter.WriteField(request.PharmaUsername);
+                    csvWriter.WriteField(request.PharmaName);
+                    csvWriter.WriteField(request.TimeCompleted);
+
+                    csvWriter.NextRecord();
+                }
+
+            }
+            File.Delete(notifAbortedRequestsPath);
+            File.Move(tempNotifAbortedRequestsPath, notifAbortedRequestsPath);
+
+            //finished requests !!!CHANGE THIS TO APPEND MODE!!!
+            using (var writer = new StreamWriter(tempFinishedRequestsPath))
+            using (var csvWriter = new CsvWriter(writer, CultureInfo.InvariantCulture))
+            {
+
+
+                csvWriter.WriteField("ReqId");
+                csvWriter.WriteField("Username");
+                csvWriter.WriteField("Name");
+                csvWriter.WriteField("StkId");
+
+                csvWriter.WriteField("ItemRequest");
+                csvWriter.WriteField("Quantity");
+                csvWriter.WriteField("QuantityUnit");
+
+                csvWriter.WriteField("Room");
+                csvWriter.WriteField("TimeRequested");
+                csvWriter.WriteField("IsAccepted");
+
+                csvWriter.WriteField("PharmaUsername");
+                csvWriter.WriteField("PharmaName");
+                csvWriter.WriteField("TimeCompleted");
+
+                csvWriter.NextRecord();
+
+                foreach (var request in finishedRequests)
+                {
+                    csvWriter.WriteField(request.ReqId);
+                    csvWriter.WriteField(request.Username);
+                    csvWriter.WriteField(request.Name);
+                    csvWriter.WriteField(request.StkId);
+                    csvWriter.WriteField(request.ItemRequest);
+                    csvWriter.WriteField(request.Quantity);
+                    csvWriter.WriteField(request.QuantityUnit);
+                    csvWriter.WriteField(request.Room);
+                    csvWriter.WriteField(request.TimeRequested);
+                    csvWriter.WriteField(request.IsAccepted);
+                    csvWriter.WriteField(request.PharmaUsername);
+                    csvWriter.WriteField(request.PharmaName);
+                    csvWriter.WriteField(request.TimeCompleted);
+
+                    csvWriter.NextRecord();
+                }
+
+            }
+            File.Delete(finishedRequestsPath);
+            File.Move(tempFinishedRequestsPath, finishedRequestsPath);
+            finishedRequests.Clear();
+
+            Console.ForegroundColor = ConsoleColor.Green;
+            Console.WriteLine("Requests updated\n");
+        }
 
         //authentication values
         internal static string authUsername;
@@ -44,6 +544,11 @@ namespace HospitalPharmacyManagement
         
         static void Main(string[] args)
         {
+            loadAvailableNumbers();
+            loadUserBase();
+            loadInventory();
+            loadRequests();
+
             authenticate();
         }
 
@@ -51,7 +556,6 @@ namespace HospitalPharmacyManagement
         {
             Console.Clear();
             displayHeader();
-
             Console.ForegroundColor = ConsoleColor.Green;
             Console.WriteLine("LOG IN PANEL\n");
 
@@ -134,265 +638,57 @@ namespace HospitalPharmacyManagement
         {
             int action , action2;
             Console.ForegroundColor = ConsoleColor.Blue;
-            Console.WriteLine("\nSelect action\n[0]Display all pending request details\n[1]Display all stock details\n[2]Create item\n[3]Delete item\n[4]Modify stocks\n[5]Search item\n[6]Log out");
-            action = inputInt(0, 7, 2);
+            Console.WriteLine("\nSelect action\n[0]Display all pending request details\n[1]Display all stock details\n" +
+                "[2]Create item\n[3]Delete item\n[4]Modify stocks\n[5]Search an item\n[6]Search a pending request\n[7]Approve a request\n[8]Display all finished request details\n[9]Search a finished request\n[10]Log out");
+            action = inputInt(0, 10, 2);
 
-            string item , unit , tempItem , tempUnit;
-            double quantity , tempQuantity;
-            int stockIndex = 0;
-            bool isExist = false;
             switch(action)
             {
+                
                 case 0:
-                    if (pendingRequests.Count == 0)
-                    {
-                        Console.ForegroundColor = ConsoleColor.Red;
-                        Console.WriteLine("There are no pending request to display");
-                    }
-                    else
-                    {
-                        Console.ForegroundColor = ConsoleColor.Green;
-                        Console.WriteLine("All pending requests details\nRequest ID | Username | Name | Item | Quantity | Unit | Room | Date (MM:DD:YYYY) and Time Requested");
-                        Console.ForegroundColor = ConsoleColor.Yellow;
-                        for (int i = 0; i < pendingRequests.Count; i++)
-                        {
-                            Console.WriteLine($"{pendingRequests[i].ReqId} | {pendingRequests[i].Username} | {pendingRequests[i].Name} | {pendingRequests[i].ItemRequest} | {pendingRequests[i].Quantity} | {pendingRequests[i].QuantityUnit} | {pendingRequests[i].Room} | {pendingRequests[i].TimeRequested}");
-                        }
-                    }
+                    staffs[authUserIndex].displayAllPendingRequests();
+                    
                     pharmacistsPanel();
                     break;
                 case 1:
-                    if (stocks.Count == 0)
-                    {
-                        Console.ForegroundColor = ConsoleColor.Red;
-                        Console.WriteLine("There are no stocks to display");
-                    }
-                    else
-                    {
-                        Console.ForegroundColor = ConsoleColor.Green;
-                        Console.WriteLine("All stock details\nStock ID | Item | Quantity | Unit ");
-                        Console.ForegroundColor = ConsoleColor.Yellow;
-                        for (int i = 0; i < stocks.Count; i++)
-                        {
-                            Console.WriteLine($"{stocks[i].StockId} | {stocks[i].Item} | {stocks[i].Quantity} | {stocks[i].Unit}");
-                        }
-                    }
+                    staffs[authUserIndex].displayAllStocks();
                     pharmacistsPanel();
                     break;
                 case 2:
-                    Console.ForegroundColor = ConsoleColor.Blue;
-                    Console.WriteLine("Enter name of the item");
-                    item = inputMandatoryText();
-
-                    Console.ForegroundColor = ConsoleColor.Blue;
-                    Console.WriteLine("Enter quantity unit");
-                    unit = inputMandatoryText();
-
-                    Console.ForegroundColor = ConsoleColor.Blue;
-                    Console.WriteLine("Enter quantity");
-                    quantity = inputDouble(0,0,0);
-
-                    stocks.Add(new($"stk{availableStockNumber}" , item , quantity , unit));
+                    ((Pharmacists) staffs[authUserIndex]).createItem();
                     
-
-                    Console.ForegroundColor = ConsoleColor.Green;
-                    Console.WriteLine("Item registered");
-                    Console.WriteLine($"Stock ID: stk{availableStockNumber}\nItem: {item}\nQuantity: {quantity}\nUnit: {unit}");
-                    availableStockNumber++;
 
                     pharmacistsPanel();
                     break;
                 case 3:
-                    if (stocks.Count == 0)
-                    {
-                        Console.ForegroundColor = ConsoleColor.Red;
-                        Console.WriteLine("There are no stocks to delete");
-                    }
-                    else
-                    {
-                        Console.ForegroundColor = ConsoleColor.Blue;
-                        Console.WriteLine("Enter stock ID");
-                        while (true)
-                        {
-                            Console.ForegroundColor = ConsoleColor.White;
-                            Console.Write("->");
-                            tempItem = Console.ReadLine();
-                            for (int i = 0; i < stocks.Count; i++)
-                            {
-                                if (stocks[i].verifyId(tempItem))
-                                {
-                                    isExist = true;
-                                    stockIndex = i;
-                                    break;
-                                }
-
-                            }
-                            if (isExist)
-                            {
-                                stocks.RemoveAt(stockIndex);
-
-                                Console.ForegroundColor = ConsoleColor.Green;
-                                Console.WriteLine("Item deleted");
-                                Console.ForegroundColor = ConsoleColor.Blue;
-                                Console.WriteLine("Press any key to continue");
-                                Console.ReadKey();
-                                break;
-
-
-                            }
-                            else
-                            {
-                                Console.ForegroundColor = ConsoleColor.Red;
-                                Console.WriteLine("Item not found, try again");
-                            }
-
-                        }
-
-                    }
+                    ((Pharmacists)staffs[authUserIndex]).deleteStock();
                     pharmacistsPanel();
                     break;
                 case 4:
-                    if (stocks.Count == 0)
-                    {
-                        Console.ForegroundColor = ConsoleColor.Red;
-                        Console.WriteLine("There are no stocks to modify");
-                    }
-                    else
-                    {
-                        Console.ForegroundColor = ConsoleColor.Blue;
-                        Console.WriteLine("Enter stock ID");
-                        while (true)
-                        {
-                            Console.ForegroundColor = ConsoleColor.White;
-                            Console.Write("->");
-                            item = Console.ReadLine();
-                            for (int i = 0; i < stocks.Count; i++)
-                            {
-                                if (stocks[i].verifyId(item))
-                                {
-                                    isExist = true;
-                                    stockIndex = i;
-                                    break;
-                                }
-
-                            }
-                            if (isExist)
-                            {
-                                Console.ForegroundColor = ConsoleColor.Green ;
-                                Console.WriteLine($"Modifying details for {stocks[stockIndex].Item}");
-                                Console.ForegroundColor = ConsoleColor.Blue;
-                                Console.WriteLine("Select which property to modify\n[0]Quantity\n[1]Details");
-                                action2 = inputInt(0,1,2);
-
-                                switch(action2)
-                                {
-                                    case 0:
-                                        Console.ForegroundColor = ConsoleColor.Blue;
-                                        Console.WriteLine("Enter value that will be added to the current quantity");
-                                        while(true)
-                                        {
-                                            tempQuantity = inputDouble();
-                                            if((stocks[stockIndex].Quantity + tempQuantity) >= 0)
-                                            {
-                                                break;
-                                            }
-                                            Console.ForegroundColor = ConsoleColor.Red;
-                                            Console.WriteLine("Cannot modify quantity (adding this value will result to a negative quantity)");
-                                        }
-                                        stocks[stockIndex].modifyQuantity(tempQuantity);
-                                        break;
-                                    default:
-                                        //modifying Item
-                                        Console.ForegroundColor = ConsoleColor.Blue;
-                                        Console.WriteLine($"Enter new item name (leave blank to use current name)");
-                                        Console.ForegroundColor = ConsoleColor.White;
-                                        Console.Write("->");
-                                        tempItem = Console.ReadLine();
-                                        if (!String.IsNullOrWhiteSpace(tempItem))
-                                        {
-                                            stocks[stockIndex].modifyItem(tempItem);
-                                        }
-
-                                        //modifying unit
-                                        Console.ForegroundColor = ConsoleColor.Blue;
-                                        Console.WriteLine($"Enter new unit (leave blank to use current unit)");
-                                        Console.ForegroundColor = ConsoleColor.White;
-                                        Console.Write("->");
-                                        tempUnit = Console.ReadLine();
-                                        if (!String.IsNullOrWhiteSpace(tempUnit))
-                                        {
-                                            stocks[stockIndex].modifyUnit(tempUnit);
-                                        }
-                                        
-                                        break;
-                                }
-
-                                Console.ForegroundColor = ConsoleColor.Green;
-                                Console.WriteLine("Item modified");
-                                Console.ForegroundColor = ConsoleColor.Blue;
-                                Console.WriteLine("Press any key to continue");
-                                Console.ReadKey();
-                                break;
-
-
-                            }
-                            else
-                            {
-                                Console.ForegroundColor = ConsoleColor.Red;
-                                Console.WriteLine("Item not found, try again");
-                            }
-
-                        }
-
-                    }
+                    ((Pharmacists)staffs[authUserIndex]).modifyStock();
                     
 
 
                     pharmacistsPanel();
                     break;
                 case 5:
-                    if (stocks.Count == 0)
-                    {
-                        Console.ForegroundColor = ConsoleColor.Red;
-                        Console.WriteLine("There are no stocks to display");
-                    }
-                    else
-                    {
-                        Console.ForegroundColor = ConsoleColor.Blue;
-                        Console.WriteLine("Enter stock ID");
-                        while (true)
-                        {
-                            Console.ForegroundColor = ConsoleColor.White;
-                            Console.Write("->");
-                            tempItem = Console.ReadLine();
-                            for (int i = 0; i < stocks.Count; i++)
-                            {
-                                if (stocks[i].verifyId(tempItem))
-                                {
-                                    isExist = true;
-                                    stockIndex = i;
-                                    break;
-                                }
-
-                            }
-                            if (isExist)
-                            {
-                                Console.ForegroundColor = ConsoleColor.Green;
-                                Console.WriteLine("Stock details\nStock ID | Item | Quantity | Unit ");
-                                Console.ForegroundColor = ConsoleColor.Yellow;
-                                Console.WriteLine($"{stocks[stockIndex].StockId} | {stocks[stockIndex].Item} | {stocks[stockIndex].Quantity} | {stocks[stockIndex].Unit}");
-                                break;
-
-                            }
-                            else
-                            {
-                                Console.ForegroundColor = ConsoleColor.Red;
-                                Console.WriteLine("Item not found, try again");
-                            }
-
-                        }
-
-                    }
+                    staffs[authUserIndex].searchItem();
+                    pharmacistsPanel();
+                    break;
+                case 6:
+                    staffs[authUserIndex].searchPendingRequests();
+                    pharmacistsPanel();
+                    break;
+                case 7:
+                    ((Pharmacists)staffs[authUserIndex]).approveRequest();
+                    pharmacistsPanel();
+                    break;
+                case 8:
+                    staffs[authUserIndex].displayAllFinishedRequests();
+                    pharmacistsPanel();
+                    break;
+                case 9:
+                    staffs[authUserIndex].searchFinishedRequests();
                     pharmacistsPanel();
                     break;
                 default:
@@ -404,13 +700,43 @@ namespace HospitalPharmacyManagement
         }
         internal static void medicalStaffPanel()
         {
+            ((MedicalStaff)staffs[authUserIndex]).notifFinishedAbortedRequest();
+
             int action;
             Console.ForegroundColor = ConsoleColor.Blue;
-            Console.WriteLine("\nSelect action\n[0]Send a pharmacy request\n[1]See pending requests\n[2]See completed requests\n[3]Display available items\n[4]Log out");
-            action = inputInt(0, 3, 2);
+            Console.WriteLine("\nSelect action\n[0]Send a request\n[1]See pending requests\n[2]Display all stock details\n[3]Search a pending request\n[4]Cancel request\n" +
+                "[5]Display all finished request details\n[6]Search a finished request\n[7]Log out");
+            action = inputInt(0, 7, 2);
             switch (action)
             {
-
+                case 0:
+                    ((MedicalStaff) staffs[authUserIndex]).sendRequest();
+                    medicalStaffPanel();
+                    break;
+                case 1:
+                    ((MedicalStaff)staffs[authUserIndex]).displayAllPendingRequests();
+                    medicalStaffPanel();
+                    break;
+                case 2:
+                    staffs[authUserIndex].displayAllStocks();
+                    medicalStaffPanel();
+                    break;
+                case 3:
+                    ((MedicalStaff)staffs[authUserIndex]).searchPendingRequests();
+                    medicalStaffPanel();
+                    break;
+                case 4:
+                    ((MedicalStaff)staffs[authUserIndex]).cancelRequest();
+                    medicalStaffPanel();
+                    break;
+                case 5:
+                    ((MedicalStaff) staffs[authUserIndex]).displayAllFinishedRequests();
+                    medicalStaffPanel();
+                    break;
+                case 6:
+                    ((MedicalStaff)staffs[authUserIndex]).searchFinishedRequests();
+                    medicalStaffPanel();
+                    break;
                 default:
                     authenticate();
                     break;
@@ -421,299 +747,65 @@ namespace HospitalPharmacyManagement
         {
             int action;
             Console.ForegroundColor = ConsoleColor.Blue;
-            Console.WriteLine("\nSelect action\n[0]Create a user\n[1]Modify a user\n[2]Modify administrator details\n[3]Delete a user\n[4]Search a user\n[5]Display all user details\n[6]Display all pending request details\n[7]Log out");
-            action = inputInt(0, 7, 2);
+            Console.WriteLine("\nSelect action\n[0]Create a user\n[1]Modify a user\n[2]Modify administrator details\n[3]Delete a user\n" +
+                "[4]Search a user\n[5]Display all user details\n[6]Display all pending request details\n[7]Search a pending request\n[8]Display all stock details\n[9]Search an item\n" +
+                "[10]Display all finished request details\n[11]Search a finished request\n[12]Log out");
+            action = inputInt(0, 12, 2);
 
-            string name, username, first_password, second_password; //for creating user
-            string tempName, tempUsername, tempPassword; // used for modifying user and administrator
-            int type , userIndex = 0;
-            bool isExist = false;
             switch (action)
             {
+                
                 case 0:
-                    Console.ForegroundColor = ConsoleColor.Blue;
-                    Console.WriteLine("Enter name of the user");
-                    name = inputMandatoryText();
-                    while(true)
-                    {
-                        Console.ForegroundColor = ConsoleColor.Blue;
-                        Console.WriteLine("Enter password of the user");
-                        first_password = inputMandatoryText();
-
-                        Console.ForegroundColor = ConsoleColor.Blue;
-                        Console.WriteLine("Enter password of the user again");
-                        second_password = inputMandatoryText();
-
-                        if(string.Equals(first_password, second_password, StringComparison.Ordinal))
-                        {
-                            username = $"jakol{availableUsernameNumber}";
-                            availableUsernameNumber++;
-
-                            Console.ForegroundColor = ConsoleColor.Blue;
-                            Console.WriteLine("Select account type\n[0]Pharmacist\n[1]Medical staff");
-                            type = inputInt(0,1,2);
-                            Console.ForegroundColor = ConsoleColor.Green;
-
-
-                            if (type == 0)
-                            {
-                                staffs.Add(new Pharmacists(username, name, first_password));
-                                Console.WriteLine("Pharmacist account created");
-                            }
-                            else 
-                            {
-                                staffs.Add(new MedicalStaff(username, name, first_password));
-                                Console.WriteLine("Medical staff account created");
-                            }
-
-                            Console.WriteLine($"Username: {username}\nName: {name}\nPassword: {first_password}");
-                            break;
-                        }
-                        else 
-                        {
-                            Console.ForegroundColor= ConsoleColor.Red;
-                            Console.WriteLine("Passowrds does not match, please try again");
-                        }
-
-                    }
+                    ((Administrator)staffs[authUserIndex]).createUser();
+                   
                     administratorPanel();
                     break;
                 case 1:
-                    if(staffs.Count == 1)
-                    {
-                        Console.ForegroundColor = ConsoleColor.Red;
-                        Console.WriteLine("There are no users to modify");
-                    }
-                    else 
-                    {
-                        Console.ForegroundColor = ConsoleColor.Blue;
-                        Console.WriteLine("Enter username");
-                        while(true)
-                        {
-                            Console.ForegroundColor = ConsoleColor.White;
-                            Console.Write("->");
-                            tempUsername = Console.ReadLine();
-                            for (int i = 1; i < staffs.Count; i++)
-                            {
-                                if (staffs[i].authenticateUsername(tempUsername))
-                                {
-                                    isExist = true;
-                                    userIndex = i;
-                                    break;
-                                }
-
-                            }
-                            if(isExist)
-                            {
-                                Console.ForegroundColor = ConsoleColor.Green ;
-                                Console.WriteLine($"Modifying details for {staffs[userIndex].Username}");
-
-                                //modifying Name
-                                Console.ForegroundColor = ConsoleColor.Blue;
-                                Console.WriteLine($"Enter new name (leave blank to use current name)");
-                                Console.ForegroundColor = ConsoleColor.White;
-                                Console.Write("->");
-                                tempName = Console.ReadLine();
-                                if (!String.IsNullOrWhiteSpace(tempName))
-                                {
-                                    changeRequestsUser(staffs[authUserIndex].IsAdmin, staffs[userIndex].Username, tempName);
-                                    staffs[userIndex].modifyName(staffs[authUserIndex].IsAdmin, tempName);
-                                }
-
-                                //modifying password
-                                Console.ForegroundColor = ConsoleColor.Blue;
-                                Console.WriteLine($"Enter new password (leave blank to use current password)");
-                                Console.ForegroundColor = ConsoleColor.White;
-                                Console.Write("->");
-                                tempPassword = Console.ReadLine();
-                                if (!String.IsNullOrWhiteSpace(tempPassword))
-                                {
-                                    staffs[userIndex].modifyPassword(staffs[authUserIndex].IsAdmin, tempPassword);
-                                }
-
-                                Console.ForegroundColor= ConsoleColor.Green;
-                                Console.WriteLine("User Modified");
-                                Console.ForegroundColor = ConsoleColor.Blue;
-                                Console.WriteLine("Press any key to continue");
-                                Console.ReadKey();
-                                break;
-
-
-                            }
-                            else 
-                            {
-                                Console.ForegroundColor = ConsoleColor.Red;
-                                Console.WriteLine("Username not found, try again");
-                            }
-
-                        }
-                        
-                    }
+                    ((Administrator)staffs[authUserIndex]).modifyUser();
+                    
                     administratorPanel();
                     break;
                 case 2:
-                    Console.ForegroundColor = ConsoleColor.Green;
-                    Console.WriteLine($"Modifying details for administrator");
-
-                    //modifying Name
-                    Console.ForegroundColor = ConsoleColor.Blue;
-                    Console.WriteLine($"Enter new name (leave blank to use current name)");
-                    Console.ForegroundColor = ConsoleColor.White;
-                    Console.Write("->");
-                    tempName = Console.ReadLine();
-                    if (!String.IsNullOrWhiteSpace(tempName))
-                    {
-                        staffs[0].modifyName(staffs[authUserIndex].IsAdmin, tempName);
-                    }
-
-                    //modifying password
-                    Console.ForegroundColor = ConsoleColor.Blue;
-                    Console.WriteLine($"Enter new password (leave blank to use current password)");
-                    Console.ForegroundColor = ConsoleColor.White;
-                    Console.Write("->");
-                    tempPassword = Console.ReadLine();
-                    if (!String.IsNullOrWhiteSpace(tempPassword))
-                    {
-                        staffs[0].modifyPassword(staffs[authUserIndex].IsAdmin, tempPassword);
-                    }
-
-                    Console.ForegroundColor = ConsoleColor.Green;
-                    Console.WriteLine("Administrator Modified");
-                    Console.ForegroundColor = ConsoleColor.Blue;
-                    Console.WriteLine("Press any key to continue");
-                    Console.ReadKey();
+                    ((Administrator)staffs[authUserIndex]).modifyAdmin();
+                    
                     administratorPanel();
                     break;
                 case 3:
-                    if (staffs.Count == 1)
-                    {
-                        Console.ForegroundColor = ConsoleColor.Red;
-                        Console.WriteLine("There are no users to delete");
-                    }
-                    else
-                    {
-                        Console.ForegroundColor = ConsoleColor.Blue;
-                        Console.WriteLine("Enter username");
-                        while (true)
-                        {
-                            Console.ForegroundColor = ConsoleColor.White;
-                            Console.Write("->");
-                            tempUsername = Console.ReadLine();
-                            for (int i = 1; i < staffs.Count; i++)
-                            {
-                                if (staffs[i].authenticateUsername(tempUsername))
-                                {
-                                    isExist = true;
-                                    userIndex = i;
-                                    break;
-                                }
-
-                            }
-                            if (isExist)
-                            {
-                                staffs.RemoveAt(userIndex);
-
-                                Console.ForegroundColor = ConsoleColor.Green;
-                                Console.WriteLine("User deleted");
-                                Console.ForegroundColor = ConsoleColor.Blue;
-                                Console.WriteLine("Press any key to continue");
-                                Console.ReadKey();
-                                break;
-
-
-                            }
-                            else
-                            {
-                                Console.ForegroundColor = ConsoleColor.Red;
-                                Console.WriteLine("Username not found, try again");
-                            }
-
-                        }
-
-                    }
+                    ((Administrator)staffs[authUserIndex]).deleteUser();
                     administratorPanel();
                     break;
                 case 4:
-                    if (staffs.Count == 1)
-                    {
-                        Console.ForegroundColor = ConsoleColor.Red;
-                        Console.WriteLine("There are no users to display");
-                    }
-                    else
-                    {
-                        Console.ForegroundColor = ConsoleColor.Blue;
-                        Console.WriteLine("Enter username");
-                        while (true)
-                        {
-                            Console.ForegroundColor = ConsoleColor.White;
-                            Console.Write("->");
-                            tempUsername = Console.ReadLine();
-                            for (int i = 1; i < staffs.Count; i++)
-                            {
-                                if (staffs[i].authenticateUsername(tempUsername))
-                                {
-                                    isExist = true;
-                                    userIndex = i;
-                                    break;
-                                }
-
-                            }
-                            if (isExist)
-                            {
-                                Console.ForegroundColor = ConsoleColor.Green;
-                                Console.WriteLine("User details\nUsername | Name | Password");
-                                Console.ForegroundColor = ConsoleColor.Yellow;
-                                Console.WriteLine($"{staffs[userIndex].Username} | {staffs[userIndex].Name} | {staffs[userIndex].requestPassword(staffs[authUserIndex].IsAdmin)}");
-                                
-                                break;
-
-                            }
-                            else
-                            {
-                                Console.ForegroundColor = ConsoleColor.Red;
-                                Console.WriteLine("Username not found, try again");
-                            }
-
-                        }
-
-                    }
+                    ((Administrator)staffs[authUserIndex]).searchUser();
+                    
                     administratorPanel();
                     break;
                 case 5:
-                    if (staffs.Count == 1)
-                    {
-                        Console.ForegroundColor = ConsoleColor.Red;
-                        Console.WriteLine("There are no users to display");
-                    }
-                    else 
-                    {
-                        Console.ForegroundColor = ConsoleColor.Green;
-                        Console.WriteLine("All user details\nUsername | Name | Password");
-                        Console.ForegroundColor = ConsoleColor.Yellow;
-                        for (int i = 1; i < staffs.Count; i++)
-                        {
-                            Console.WriteLine($"{staffs[i].Username} | {staffs[i].Name} | {staffs[i].requestPassword(staffs[authUserIndex].IsAdmin)}");
-                        }
-                    }
+                    ((Administrator)staffs[authUserIndex]).displayUsers();
 
                     administratorPanel();
                     break;
                 case 6:
-                    if (pendingRequests.Count == 0)
-                    {
-                        Console.ForegroundColor = ConsoleColor.Red;
-                        Console.WriteLine("There are no pending request to display");
-                    }
-                    else
-                    {
-                        Console.ForegroundColor = ConsoleColor.Green;
-                        Console.WriteLine("All pending requests details\nRequest ID | Username | Name | Item | Quantity | Unit | Room | Date (MM:DD:YYYY) and Time Requested");
-                        Console.ForegroundColor = ConsoleColor.Yellow;
-                        for (int i = 0; i < pendingRequests.Count; i++)
-                        {
-                            Console.WriteLine($"{pendingRequests[i].ReqId} | {pendingRequests[i].Username} | {pendingRequests[i].Name} | {pendingRequests[i].ItemRequest} | {pendingRequests[i].Quantity} | {pendingRequests[i].QuantityUnit} | {pendingRequests[i].Room} | {pendingRequests[i].TimeRequested}");
-                        }
-                    }
+                    staffs[authUserIndex].displayAllPendingRequests();
+                    administratorPanel();
+                    break;
+                case 7:
+                    staffs[authUserIndex].searchPendingRequests();
+                    administratorPanel();
+                    break;
+                case 8:
+                    staffs[authUserIndex].displayAllStocks();
+                    administratorPanel();
+                    break;
+                case 9:
+                    staffs[authUserIndex].searchItem();
+                    administratorPanel();
+                    break;
+                case 10:
+                    staffs[authUserIndex].displayAllFinishedRequests();
+                    administratorPanel();
+                    break;
+                case 11:
+                    staffs[authUserIndex].searchFinishedRequests();
                     administratorPanel();
                     break;
                 default:
@@ -1002,7 +1094,7 @@ namespace HospitalPharmacyManagement
             return val;
         }
 
-        static string inputPassword()
+        internal static string inputPassword()
         {
             string pass = "";
             ConsoleKeyInfo key;
@@ -1027,7 +1119,7 @@ namespace HospitalPharmacyManagement
             return pass;
         }
 
-        static string inputMandatoryText()
+        internal static string inputMandatoryText()
         {
             string text = "";
 
@@ -1047,339 +1139,6 @@ namespace HospitalPharmacyManagement
             return text;
         }
     }
-
-    internal interface accountSecurity //security interface
-    {
-        bool authenticateUsername(string username);
-        bool authenticatePassword(string password);
-    }
-
-    internal abstract class Staff : accountSecurity //base class 
-    {
-        public bool authenticateUsername(string username)
-        {
-            return string.Equals(username , this.username , StringComparison.Ordinal);
-        }
-
-        public bool authenticatePassword(string password)
-        {
-            return string.Equals(password, this.password, StringComparison.Ordinal);
-        }
-
-        private protected string name, password , username;
-        private protected bool isPharmacist = false;
-        private protected bool isAdmin = false;
-
-        public bool IsPharmacist
-        {
-            get {  return this.isPharmacist; }
-        }
-
-        public bool IsAdmin
-        {
-            get { return this.isAdmin; }
-        }
-
-        public string Name
-        {
-            get { return this.name; }
-        }
-
-        public string Username
-        {
-            get { return this.username; }
-        }
-        public void modifyName(bool isAdmin, string name)
-        {
-            if (isAdmin)
-            {
-                this.name = name;
-            }
-
-        }
-        public void modifyPassword(bool isAdmin, string password)
-        {
-            if (isAdmin)
-            {
-                this.password = password;
-            }
-
-        }
-
-        public string requestPassword(bool isAdmin)
-        {
-            if(isAdmin)
-            {
-                return this.password;
-            }
-            return "Access denied";
-        }
-    }
-
-    internal class MedicalStaff : Staff
-    {
-        public MedicalStaff(string username, string name, string password)
-        {
-            this.username = username;
-            this.name = name;
-            this.password = password;
-        }
-
-
-    }
-
-    internal class Pharmacists : Staff
-    {
-        public Pharmacists(string username, string name, string password)
-        {
-            this.isPharmacist = true; 
-            this.username = username;
-            this.name = name;
-            this.password = password;
-        }
-    }
-
-    internal class Administrator : Staff
-    {
-        public Administrator()
-        {
-            this.isAdmin = true;
-            this.username = "administrator";
-            this.name = "Reymund";
-            this.password = "password";
-        }
-    }
-
-
-
-    internal class Request //class for requests
-    {
-        private bool isAccepted = false; //check if rejected or accepted by pharmacists
-        private bool isPending = true; //check if request still pending
-
-        /*
-        itemRequest - name of the item being requested
-        room - where to deliver/pickup the item
-        username - who requested the item (username)
-        name - name of the user
-        quantity - how many items needed
-        quantityUnit - unit for the quantiy (e.g. pieces)
-        pharmaUsername - who processed the request
-        pharmaName - name of pharmaUsername
-        reqId - request ID
-         */
-        private string itemRequest, room, username, name, quantityUnit, pharmaUsername, pharmaName , reqId;
-        private double quantity;
-
-        private DateTime timeRequested;
-        private DateTime timeCompleted;
-
-        public Request(string reqId,string username, string name, string itemRequest, double quantity, string quantityUnit, string room  )
-        {
-            this.reqId = reqId;
-            this.itemRequest = itemRequest;
-            this.room = room;
-            this.username = username;
-            this.quantityUnit = quantityUnit;
-            this.quantity = quantity;
-            this.name = name;
-            this.timeRequested = DateTime.Now;
-        }
-
-        public void completeRequest(bool isAccepted , string pharmaUsername , string pharmaName)
-        {
-            this.isAccepted = isAccepted;
-            this.timeCompleted = DateTime.Now;
-            this.pharmaUsername = pharmaUsername;
-            this.pharmaName = pharmaName;
-        }
-
-        public string PharmaUsername
-        {
-            get { return this.pharmaUsername; }
-        }
-
-        public string PharmaName
-        {
-            get { return this.pharmaName; }
-        }
-
-        public string ReqId
-        {
-            get {return this.reqId;}
-        }
-
-        public string TimeCompleted
-        {
-            get {  return this.timeCompleted.ToString(); }
-        }
-
-        public string TimeRequested
-        {
-            get { return this.timeRequested.ToString(); }
-        }
-
-        public string Name
-        {
-            get { return this.name; }
-            set { this.name = value; }
-        }
-
-        public string ItemRequest
-        {
-            get { return this.itemRequest; }
-            set { this.itemRequest = value; }
-        }
-        public string Room
-        {
-            get { return this.room; }
-            set { this.room = value; }
-        }
-        public string Username
-        {
-            get { return this.username; }
-            set { this.username = value; }
-        }
-        public string QuantityUnit
-        {
-            get { return this.quantityUnit; }
-            set { this.quantityUnit = value; }
-        }
-        public double Quantity
-        {
-            get { return this.quantity; }
-            set { this.quantity = value; }
-        }
-        public bool IsAccepted
-        {
-            get { return this.isAccepted; }
-            set { this.isAccepted = value; }
-        }
-        public bool IsPending
-        {
-            get { return this.isPending; }
-            set { this.isPending = value; }
-        }
-
-        public bool verifyUser(string username)
-        {
-            return string.Equals(username, this.username, StringComparison.Ordinal);
-        }
-
-    }
-
-    internal class Stock
-    {
-        private string unit , item , stockId;
-        private double quantity;
-
-        public Stock(string stockId, string item , double quantity , string unit)
-        {
-            this.stockId = stockId;
-            this.item = item;
-            this.quantity = quantity;
-            this.unit = unit;
-        }
-        
-        public void modifyItem(string item)
-        {
-            this.item = item;
-        }
-
-        public void modifyUnit(string unit)
-        {
-            
-            this.unit = unit;
-        }
-        public void modifyQuantity(double modValue)
-        {
-            this.quantity += modValue; 
-        }
-        public bool verifyId(string stockId)
-        {
-            return string.Equals(stockId, this.stockId, StringComparison.Ordinal);
-        }
-
-        public string StockId
-        {
-            get{return this.stockId;}
-        }
-
-        public string Item
-        {
-            get { return this.item; }
-        }
-
-        public string Unit
-        {
-            get { return this.unit; }
-        }
-
-        public double Quantity
-        {
-            get { return this.quantity;}
-        }
-
-
-    }
+ 
     
 }
-
-
-
-
-/*
-
-static string file_path = @"C:\Users\Reymund\Downloads\people-100.csv";
-
-static void Main(string[] args)
-{
-
-
-    using (var reader = new StreamReader(file_path))
-    using (var csv = new CsvReader(reader, CultureInfo.InvariantCulture))
-    {
-        csv.Read();
-        csv.ReadHeader();
-
-
-        while (csv.Read())
-        {
-            var record = csv.GetRecord<Person>();
-            Console.WriteLine(record.DateOfBirth);
-        }
-
-    }
-
-
-
-}
-
-public class Person
-    {
-        [Name("Index")]
-        public string Index { get; set; }
-
-        [Name("User Id")]
-        public string Id { get; set; }
-
-        [Name("First Name")]
-        public string FirstName { get; set; }
-
-        [Name("Last Name")]
-        public string LastName { get; set; }
-
-        [Name("Sex")]
-        public string Sex { get; set; }
-
-        [Name("Phone")]
-        public string Phone { get; set; }
-
-        [Name("Date of birth")]
-        public DateTime DateOfBirth { get; set; }
-
-        [Name("Job Title")]
-        public string JobTitle { get; set; }
-    }
-
-*/

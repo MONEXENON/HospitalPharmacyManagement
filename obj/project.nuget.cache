@@ -1,11 +1,10 @@
 {
   "version": 2,
-  "dgSpecHash": "U37H71y/Mno=",
+  "dgSpecHash": "cYPQX1EIjRg=",
   "success": true,
-  "projectFilePath": "/home/Reymund/GitHub/HospitalPharmacyManagement/HospitalPharmacyManagement.csproj",
+  "projectFilePath": "C:\\Users\\Reymund\\source\\repos\\HospitalPharmacyManagement\\HospitalPharmacyManagement.csproj",
   "expectedPackageFiles": [
-    "/home/Reymund/.nuget/packages/csvhelper/33.1.0/csvhelper.33.1.0.nupkg.sha512",
-    "/home/Reymund/.nuget/packages/microsoft.aspnetcore.app.ref/10.0.11/microsoft.aspnetcore.app.ref.10.0.11.nupkg.sha512"
+    "C:\\Users\\Reymund\\.nuget\\packages\\csvhelper\\33.1.0\\csvhelper.33.1.0.nupkg.sha512"
   ],
   "logs": []
 }
