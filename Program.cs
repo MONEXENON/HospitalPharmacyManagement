@@ -483,6 +483,7 @@ namespace HospitalPharmacyManagement
             File.Move(tempNotifAbortedRequestsPath, notifAbortedRequestsPath);
 
             //finished requests !!!CHANGE THIS TO APPEND MODE!!!
+            /*
             using (var writer = new StreamWriter(tempFinishedRequestsPath))
             using (var csvWriter = new CsvWriter(writer, CultureInfo.InvariantCulture))
             {
@@ -529,6 +530,30 @@ namespace HospitalPharmacyManagement
             }
             File.Delete(finishedRequestsPath);
             File.Move(tempFinishedRequestsPath, finishedRequestsPath);
+            */
+            using (var writer = new StreamWriter(finishedRequestsPath, append: true))
+            using (var csvWriter = new CsvWriter(writer, CultureInfo.InvariantCulture))
+            {
+                foreach (var request in finishedRequests)
+                {
+                    csvWriter.WriteField(request.ReqId);
+                    csvWriter.WriteField(request.Username);
+                    csvWriter.WriteField(request.Name);
+                    csvWriter.WriteField(request.StkId);
+                    csvWriter.WriteField(request.ItemRequest);
+                    csvWriter.WriteField(request.Quantity);
+                    csvWriter.WriteField(request.QuantityUnit);
+                    csvWriter.WriteField(request.Room);
+                    csvWriter.WriteField(request.TimeRequested);
+                    csvWriter.WriteField(request.IsAccepted);
+                    csvWriter.WriteField(request.PharmaUsername);
+                    csvWriter.WriteField(request.PharmaName);
+                    csvWriter.WriteField(request.TimeCompleted);
+
+                    csvWriter.NextRecord();
+                }
+                
+            }
             finishedRequests.Clear();
 
             Console.ForegroundColor = ConsoleColor.Green;
