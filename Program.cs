@@ -13,7 +13,7 @@ namespace HospitalPharmacyManagement
 {
     internal class Program
     {
-        //file paths
+        //file pathss
 
         internal static string userBasePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, @"csvFiles\users.csv");
         internal static string tempUserBasePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, @"csvFiles\temp_users.csv");
@@ -38,18 +38,18 @@ namespace HospitalPharmacyManagement
 
         //loaded values
 
-        internal static List<Staff> staffs = new List<Staff> {};
+        internal static List<Staff> staffs = new List<Staff> { };
 
-        internal static List<Request> pendingRequests = new List<Request> {};
+        internal static List<Request> pendingRequests = new List<Request> { };
         internal static List<Request> notifFinishedRequests = new List<Request>();
         internal static List<Request> notifAbortedRequests = new List<Request>();
         internal static List<Request> finishedRequests = new List<Request>();
-        internal static List<Stock> stocks = new List<Stock>{};
+        internal static List<Stock> stocks = new List<Stock> { };
 
         internal static int availableUsernameNumber = 0;
         internal static int availableStockNumber = 0;
         internal static int availableRequestNumber = 0;
-        
+
         //file handling methods
 
         internal static void loadUserBase()
@@ -71,17 +71,17 @@ namespace HospitalPharmacyManagement
                     string password = csv.GetField<string>("Password");
                     bool isAdmin = csv.GetField<bool>("IsAdmin");
                     bool isPharmacist = csv.GetField<bool>("IsPharmacist");
-                    if(isAdmin)
+                    if (isAdmin)
                     {
                         staffs.Add(new Administrator(username, name, password));
                     }
-                    else if(isPharmacist) 
+                    else if (isPharmacist)
                     {
                         staffs.Add(new Pharmacists(username, name, password));
                     }
                     else
                     {
-                        staffs.Add(new MedicalStaff(username, name , password));
+                        staffs.Add(new MedicalStaff(username, name, password));
                     }
                 }
 
@@ -143,7 +143,7 @@ namespace HospitalPharmacyManagement
                     availableUsernameNumber = csv.GetField<int>("usernameNumber");
                     availableStockNumber = csv.GetField<int>("stockNumber");
                     availableRequestNumber = csv.GetField<int>("requestNumber");
-                    
+
                 }
 
             }
@@ -200,9 +200,9 @@ namespace HospitalPharmacyManagement
                     string item = csv.GetField<string>("Item");
                     double quantity = csv.GetField<double>("Quantity");
                     string unit = csv.GetField<string>("Unit");
-                    
-                    stocks.Add(new Stock(stockId, item, quantity , unit));
-                    
+
+                    stocks.Add(new Stock(stockId, item, quantity, unit));
+
                 }
 
             }
@@ -300,7 +300,7 @@ namespace HospitalPharmacyManagement
                     DateTime timeCompleted = csv.GetField<DateTime>("TimeCompleted");
 
 
-                    notifFinishedRequests.Add(new Request(reqId, username, name, stkId, itemRequest, quantity, quantityUnit, room , timeRequested , isAccepted , pharmaUsername , pharmaName, timeCompleted));
+                    notifFinishedRequests.Add(new Request(reqId, username, name, stkId, itemRequest, quantity, quantityUnit, room, timeRequested, isAccepted, pharmaUsername, pharmaName, timeCompleted));
 
                 }
 
@@ -540,8 +540,8 @@ namespace HospitalPharmacyManagement
         internal static string authPassword;
         internal static int authUserIndex;
         internal static bool userNameAuthenticated;
-            
-        
+
+
         static void Main(string[] args)
         {
             loadAvailableNumbers();
@@ -562,10 +562,10 @@ namespace HospitalPharmacyManagement
             //authenticating username
             Console.ForegroundColor = ConsoleColor.Blue;
             Console.WriteLine("Enter username");
-            while(true)
+            while (true)
             {
                 userNameAuthenticated = false;
-                Console.ForegroundColor= ConsoleColor.White;
+                Console.ForegroundColor = ConsoleColor.White;
                 Console.Write("->");
                 authUsername = Console.ReadLine();
 
@@ -580,7 +580,7 @@ namespace HospitalPharmacyManagement
 
                 }
 
-                if (userNameAuthenticated) 
+                if (userNameAuthenticated)
                 {
                     Console.ForegroundColor = ConsoleColor.Blue;
                     Console.WriteLine($"Enter password for {staffs[authUserIndex].Username}");
@@ -611,12 +611,12 @@ namespace HospitalPharmacyManagement
                         Console.WriteLine("Account type: Pharmacist\n");
                         pharmacistsPanel();
                     }
-                    else if(staffs[authUserIndex].IsAdmin)
+                    else if (staffs[authUserIndex].IsAdmin)
                     {
                         Console.WriteLine("Account type: Administrator\n");
                         administratorPanel();
                     }
-                    else 
+                    else
                     {
                         Console.WriteLine("Account type: Medical Staff\n");
                         medicalStaffPanel();
@@ -636,18 +636,18 @@ namespace HospitalPharmacyManagement
         //CLI
         internal static void pharmacistsPanel()
         {
-            int action , action2;
+            int action, action2;
             Console.ForegroundColor = ConsoleColor.Blue;
             Console.WriteLine("\nSelect action\n[0]Display all pending request details\n[1]Display all stock details\n" +
                 "[2]Create item\n[3]Delete item\n[4]Modify stocks\n[5]Search an item\n[6]Search a pending request\n[7]Approve a request\n[8]Display all finished request details\n[9]Search a finished request\n[10]Log out");
             action = inputInt(0, 10, 2);
 
-            switch(action)
+            switch (action)
             {
-                
+
                 case 0:
                     staffs[authUserIndex].displayAllPendingRequests();
-                    
+
                     pharmacistsPanel();
                     break;
                 case 1:
@@ -655,8 +655,8 @@ namespace HospitalPharmacyManagement
                     pharmacistsPanel();
                     break;
                 case 2:
-                    ((Pharmacists) staffs[authUserIndex]).createItem();
-                    
+                    ((Pharmacists)staffs[authUserIndex]).createItem();
+
 
                     pharmacistsPanel();
                     break;
@@ -666,7 +666,7 @@ namespace HospitalPharmacyManagement
                     break;
                 case 4:
                     ((Pharmacists)staffs[authUserIndex]).modifyStock();
-                    
+
 
 
                     pharmacistsPanel();
@@ -692,7 +692,7 @@ namespace HospitalPharmacyManagement
                     pharmacistsPanel();
                     break;
                 default:
-                    
+
                     authenticate();
                     break;
             }
@@ -710,7 +710,7 @@ namespace HospitalPharmacyManagement
             switch (action)
             {
                 case 0:
-                    ((MedicalStaff) staffs[authUserIndex]).sendRequest();
+                    ((MedicalStaff)staffs[authUserIndex]).sendRequest();
                     medicalStaffPanel();
                     break;
                 case 1:
@@ -730,7 +730,7 @@ namespace HospitalPharmacyManagement
                     medicalStaffPanel();
                     break;
                 case 5:
-                    ((MedicalStaff) staffs[authUserIndex]).displayAllFinishedRequests();
+                    ((MedicalStaff)staffs[authUserIndex]).displayAllFinishedRequests();
                     medicalStaffPanel();
                     break;
                 case 6:
@@ -754,20 +754,20 @@ namespace HospitalPharmacyManagement
 
             switch (action)
             {
-                
+
                 case 0:
                     ((Administrator)staffs[authUserIndex]).createUser();
-                   
+
                     administratorPanel();
                     break;
                 case 1:
                     ((Administrator)staffs[authUserIndex]).modifyUser();
-                    
+
                     administratorPanel();
                     break;
                 case 2:
                     ((Administrator)staffs[authUserIndex]).modifyAdmin();
-                    
+
                     administratorPanel();
                     break;
                 case 3:
@@ -776,7 +776,7 @@ namespace HospitalPharmacyManagement
                     break;
                 case 4:
                     ((Administrator)staffs[authUserIndex]).searchUser();
-                    
+
                     administratorPanel();
                     break;
                 case 5:
@@ -812,7 +812,7 @@ namespace HospitalPharmacyManagement
                     authenticate();
                     break;
             }
-            
+
 
         }
 
@@ -835,7 +835,7 @@ namespace HospitalPharmacyManagement
 
         //Request change methods
         //methods used for changing details of certain requests when admin modified a user
-        internal static void changeRequestsUser(bool isAdmin ,  string username , string name)
+        internal static void changeRequestsUser(bool isAdmin, string username, string name)
         {
             if (isAdmin)
             {
@@ -859,7 +859,7 @@ namespace HospitalPharmacyManagement
 
 
         //Input methods
-        internal static double inputDouble(double min = 0.0 , double max = 0.0 , int boCon = -1) 
+        internal static double inputDouble(double min = 0.0, double max = 0.0, int boCon = -1)
         {
             /*
             method used for proper input system for Double values 
@@ -872,7 +872,7 @@ namespace HospitalPharmacyManagement
             */
             double val = 0;
 
-            switch(boCon)
+            switch (boCon)
             {
                 case 0: //with min
                     while (true)
@@ -960,7 +960,7 @@ namespace HospitalPharmacyManagement
                             Console.ForegroundColor = ConsoleColor.White;
                             Console.Write("->"); val = double.Parse(Console.ReadLine());
                             break;
-                            
+
                         }
                         catch (Exception e)
                         {
@@ -977,7 +977,7 @@ namespace HospitalPharmacyManagement
             return val;
         }
 
-        internal static int inputInt(double min = 0.0, double max = 0.0 , int boCon = -1)
+        internal static int inputInt(double min = 0.0, double max = 0.0, int boCon = -1)
         {
             /*
             method used for proper input system for int values 
@@ -1037,7 +1037,7 @@ namespace HospitalPharmacyManagement
                             }
                         }
                         catch (Exception e)
-                        {   
+                        {
                             Console.ForegroundColor = ConsoleColor.Red;
                             Console.WriteLine("Invalid value, try again.");
                         }
@@ -1111,7 +1111,7 @@ namespace HospitalPharmacyManagement
                 else if (key.Key != ConsoleKey.Enter && key.Key != ConsoleKey.Backspace)
                 {
                     pass += key.KeyChar;
-                    Console.Write("*"); 
+                    Console.Write("*");
                 }
             }
             while (key.Key != ConsoleKey.Enter);
@@ -1127,18 +1127,18 @@ namespace HospitalPharmacyManagement
             {
                 Console.ForegroundColor = ConsoleColor.White;
                 Console.Write("->");
-                text = Console.ReadLine(); 
+                text = Console.ReadLine();
                 if (!String.IsNullOrWhiteSpace(text))
                 {
                     break;
                 }
-                Console.ForegroundColor= ConsoleColor.Red;
+                Console.ForegroundColor = ConsoleColor.Red;
                 Console.WriteLine("This field should not be empty");
             }
 
             return text;
         }
     }
- 
-    
+
+
 }
