@@ -1,6 +1,0 @@
-UserName,Name,Password,IsAdmin,IsPharmacist
-administrator,Jason,password,True,False
-usr0,Jacob,ok,False,True
-usr1,karen,123,False,True
-usr2,Paul,pork chop,False,False
-usr3,Cole,try,False,False

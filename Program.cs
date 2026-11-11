@@ -13,28 +13,38 @@ namespace HospitalPharmacyManagement
 {
     internal class Program
     {
-        //file pathss
+        //file paths
 
-        internal static string userBasePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, @"csvFiles\users.csv");
-        internal static string tempUserBasePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, @"csvFiles\temp_users.csv");
+        internal static int currentBranchIndex;
+        internal static List<string> branchesName = new List<string> { "Cebu Provincial Hospital - Balamban" , "Cebu Provincial Hospital - Bogo" , "Cebu Provincial Hospital - Carcar" , "Cebu Provincial Hospital - Danao" };
+        internal static List<string> branchesPath = new List<string> { "CebuProvincialHospital_Balamban" , "CebuProvincialHospital_Bogo" , "CebuProvincialHospital_Carcar" , "CebuProvincialHospital_Danao" };
+        internal static string currentBranchPath = "";
 
-        internal static string availableNumbersPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, @"csvFiles\availableNumbers.csv");
-        internal static string tempAvailableNumbersPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, @"csvFiles\temp_availableNumbers.csv");
+        internal static string administratorPath() { return Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "csvFiles", currentBranchPath, "administrator.csv"); }
+        internal static string userBasePath() { return Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "csvFiles", currentBranchPath, "users.csv"); }
+        internal static string tempUserBasePath() { return Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "csvFiles", currentBranchPath, "temp_users.csv");}
 
-        internal static string inventoryPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, @"csvFiles\inventory.csv");
-        internal static string tempInventoryPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, @"csvFiles\temp_inventory.csv");
+        internal static string mainAdministratorPath() { return Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "csvFiles", "mainAdministrator.csv"); }
 
-        internal static string pendingRequestsPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, @"csvFiles\pendingRequests.csv");
-        internal static string tempPendingRequestsPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, @"csvFiles\temp_pendingRequests.csv");
+        internal static string availableNumbersPath() { return Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "csvFiles", currentBranchPath, "availableNumbers.csv");}
+        internal static string tempAvailableNumbersPath() { return Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "csvFiles", currentBranchPath, "temp_availableNumbers.csv");}
 
-        internal static string notifRequestsPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, @"csvFiles\notifRequests.csv");
-        internal static string tempNotifRequestsPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, @"csvFiles\temp_notifRequests.csv");
+        internal static string inventoryPath() { return Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "csvFiles", currentBranchPath, "inventory.csv");}
+        internal static string tempInventoryPath() { return Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "csvFiles", currentBranchPath, "temp_inventory.csv");}
 
-        internal static string notifAbortedRequestsPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, @"csvFiles\abortedRequests.csv");
-        internal static string tempNotifAbortedRequestsPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, @"csvFiles\temp_abortedRequests.csv");
+        internal static string pendingRequestsPath() { return Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "csvFiles", currentBranchPath, "pendingRequests.csv");}
+        internal static string tempPendingRequestsPath() { return Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "csvFiles", currentBranchPath, "temp_pendingRequests.csv");}
 
-        internal static string finishedRequestsPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, @"csvFiles\finishedRequests.csv");
-        internal static string tempFinishedRequestsPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, @"csvFiles\temp_finishedRequests.csv");
+        internal static string notifRequestsPath() { return Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "csvFiles", currentBranchPath, "notifRequests.csv");}
+        internal static string tempNotifRequestsPath() { return Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "csvFiles", currentBranchPath, "temp_notifRequests.csv");}
+
+        internal static string notifAbortedRequestsPath() { return Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "csvFiles", currentBranchPath, "abortedRequests.csv");}
+        internal static string tempNotifAbortedRequestsPath() { return Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "csvFiles", currentBranchPath, "temp_abortedRequests.csv");}
+
+        internal static string finishedRequestsPath() { return Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "csvFiles", currentBranchPath, "finishedRequests.csv");}
+
+        //configs
+        internal static string initializeBranchPath() { return Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "csvFiles", currentBranchPath, "branchInitialize.csv"); }
 
         //loaded values
 
@@ -52,13 +62,62 @@ namespace HospitalPharmacyManagement
 
         //file handling methods
 
+        //!!! REMOVE THIS METHOD LATER PRESENTATION ONLY - NOT MEMORY EFFICIENT - USED FOR SEARCH AND DISPLAY FINISHED REQUESTS!!!
+        internal static void loadFinishedRequests()
+        {
+            using (var reader = new StreamReader(finishedRequestsPath()))
+            using (var csv = new CsvReader(reader, CultureInfo.InvariantCulture))
+            {
+                csv.Read();
+                csv.ReadHeader();
+
+                while (csv.Read())
+                {
+                    string reqId = csv.GetField<string>("ReqId");
+                    string username = csv.GetField<string>("Username");
+                    string name = csv.GetField<string>("Name");
+                    string stkId = csv.GetField<string>("StkId");
+                    string itemRequest = csv.GetField<string>("ItemRequest");
+                    double quantity = csv.GetField<double>("Quantity");
+                    string quantityUnit = csv.GetField<string>("QuantityUnit");
+                    string room = csv.GetField<string>("Room");
+                    DateTime timeRequested = csv.GetField<DateTime>("TimeRequested");
+                    bool isAccepted = csv.GetField<bool>("IsAccepted");
+                    string pharmaUsername = csv.GetField<string>("PharmaUsername");
+                    string pharmaName = csv.GetField<string>("PharmaName");
+                    DateTime timeCompleted = csv.GetField<DateTime>("TimeCompleted");
+
+
+                    finishedRequests.Add(new Request(reqId, username, name, stkId, itemRequest, quantity, quantityUnit, room, timeRequested, isAccepted, pharmaUsername, pharmaName, timeCompleted));
+
+                }
+
+            }
+        }
+
         internal static void loadUserBase()
         {
 
             Console.ForegroundColor = ConsoleColor.Cyan;
             Console.WriteLine("Loading users, please wait");
 
-            using (var reader = new StreamReader(userBasePath))
+            //load admin
+            using (var reader = new StreamReader(administratorPath()))
+            using (var csv = new CsvReader(reader, CultureInfo.InvariantCulture))
+            {
+                csv.Read();
+                csv.ReadHeader();
+                csv.Read();
+
+                string username = csv.GetField<string>("UserName");
+                string name = csv.GetField<string>("Name");
+                string password = csv.GetField<string>("Password");
+                staffs.Add(new Administrator(username, name, password));
+
+            }
+
+            //load users
+            using (var reader = new StreamReader(userBasePath()))
             using (var csv = new CsvReader(reader, CultureInfo.InvariantCulture))
             {
                 csv.Read();
@@ -69,13 +128,8 @@ namespace HospitalPharmacyManagement
                     string username = csv.GetField<string>("UserName");
                     string name = csv.GetField<string>("Name");
                     string password = csv.GetField<string>("Password");
-                    bool isAdmin = csv.GetField<bool>("IsAdmin");
                     bool isPharmacist = csv.GetField<bool>("IsPharmacist");
-                    if (isAdmin)
-                    {
-                        staffs.Add(new Administrator(username, name, password));
-                    }
-                    else if (isPharmacist)
+                    if (isPharmacist)
                     {
                         staffs.Add(new Pharmacists(username, name, password));
                     }
@@ -95,7 +149,7 @@ namespace HospitalPharmacyManagement
             Console.ForegroundColor = ConsoleColor.Cyan;
             Console.WriteLine("Updating userbase, please wait");
 
-            using (var writer = new StreamWriter(tempUserBasePath))
+            using (var writer = new StreamWriter(tempUserBasePath()))
             using (var csvWriter = new CsvWriter(writer, CultureInfo.InvariantCulture))
             {
 
@@ -103,25 +157,27 @@ namespace HospitalPharmacyManagement
                 csvWriter.WriteField("UserName");
                 csvWriter.WriteField("Name");
                 csvWriter.WriteField("Password");
-                csvWriter.WriteField("IsAdmin");
                 csvWriter.WriteField("IsPharmacist");
 
                 csvWriter.NextRecord();
 
                 foreach (var staff in staffs)
                 {
+                    if(staff.Username == "administrator")
+                    {
+                        continue;
+                    }
                     csvWriter.WriteField(staff.Username);
                     csvWriter.WriteField(staff.Name);
                     csvWriter.WriteField(staff.requestPassword(isAdmin));
-                    csvWriter.WriteField(staff.IsAdmin);
                     csvWriter.WriteField(staff.IsPharmacist);
 
                     csvWriter.NextRecord();
                 }
             }
 
-            File.Delete(userBasePath);
-            File.Move(tempUserBasePath, userBasePath);
+            File.Delete(userBasePath());
+            File.Move(tempUserBasePath(), userBasePath());
 
             Console.ForegroundColor = ConsoleColor.Green;
             Console.WriteLine("Userbase updated\n");
@@ -132,7 +188,7 @@ namespace HospitalPharmacyManagement
             Console.ForegroundColor = ConsoleColor.Cyan;
             Console.WriteLine("Loading available numbers, please wait");
 
-            using (var reader = new StreamReader(availableNumbersPath))
+            using (var reader = new StreamReader(availableNumbersPath()))
             using (var csv = new CsvReader(reader, CultureInfo.InvariantCulture))
             {
                 csv.Read();
@@ -156,7 +212,7 @@ namespace HospitalPharmacyManagement
             Console.ForegroundColor = ConsoleColor.Cyan;
             Console.WriteLine("Updating available numbers, please wait");
 
-            using (var writer = new StreamWriter(tempAvailableNumbersPath))
+            using (var writer = new StreamWriter(tempAvailableNumbersPath()))
             using (var csvWriter = new CsvWriter(writer, CultureInfo.InvariantCulture))
             {
 
@@ -176,8 +232,8 @@ namespace HospitalPharmacyManagement
 
             }
 
-            File.Delete(availableNumbersPath);
-            File.Move(tempAvailableNumbersPath, availableNumbersPath);
+            File.Delete(availableNumbersPath());
+            File.Move(tempAvailableNumbersPath(), availableNumbersPath());
 
             Console.ForegroundColor = ConsoleColor.Green;
             Console.WriteLine("Available numbers updated\n");
@@ -188,7 +244,7 @@ namespace HospitalPharmacyManagement
             Console.ForegroundColor = ConsoleColor.Cyan;
             Console.WriteLine("Loading inventory, please wait");
 
-            using (var reader = new StreamReader(inventoryPath))
+            using (var reader = new StreamReader(inventoryPath()))
             using (var csv = new CsvReader(reader, CultureInfo.InvariantCulture))
             {
                 csv.Read();
@@ -200,8 +256,11 @@ namespace HospitalPharmacyManagement
                     string item = csv.GetField<string>("Item");
                     double quantity = csv.GetField<double>("Quantity");
                     string unit = csv.GetField<string>("Unit");
+                    string shelf = csv.GetField<string>("Shelf");
+                    bool hasExpiration = csv.GetField<bool>("HasExpiration");
+                    DateOnly expiration = csv.GetField<DateOnly>("Expiration");
 
-                    stocks.Add(new Stock(stockId, item, quantity, unit));
+                    stocks.Add(new Stock(stockId, item, quantity, unit, shelf, hasExpiration , expiration));
 
                 }
 
@@ -215,7 +274,7 @@ namespace HospitalPharmacyManagement
             Console.ForegroundColor = ConsoleColor.Cyan;
             Console.WriteLine("Updating inventory, please wait");
 
-            using (var writer = new StreamWriter(tempInventoryPath))
+            using (var writer = new StreamWriter(tempInventoryPath()))
             using (var csvWriter = new CsvWriter(writer, CultureInfo.InvariantCulture))
             {
 
@@ -224,6 +283,10 @@ namespace HospitalPharmacyManagement
                 csvWriter.WriteField("Item");
                 csvWriter.WriteField("Quantity");
                 csvWriter.WriteField("Unit");
+
+                csvWriter.WriteField("Shelf");
+                csvWriter.WriteField("HasExpiration");
+                csvWriter.WriteField("Expiration");
 
                 csvWriter.NextRecord();
 
@@ -234,13 +297,17 @@ namespace HospitalPharmacyManagement
                     csvWriter.WriteField(stock.Quantity);
                     csvWriter.WriteField(stock.Unit);
 
+                    csvWriter.WriteField(stock.Shelf);
+                    csvWriter.WriteField(stock.HasExpiration);
+                    csvWriter.WriteField(stock.Expiration);
+
                     csvWriter.NextRecord();
                 }
 
             }
 
-            File.Delete(inventoryPath);
-            File.Move(tempInventoryPath, inventoryPath);
+            File.Delete(inventoryPath());
+            File.Move(tempInventoryPath(), inventoryPath());
 
             Console.ForegroundColor = ConsoleColor.Green;
             Console.WriteLine("Inventory updated\n");
@@ -252,11 +319,12 @@ namespace HospitalPharmacyManagement
             Console.WriteLine("Loading requests, please wait");
 
             //pending requests
-            using (var reader = new StreamReader(pendingRequestsPath))
+            using (var reader = new StreamReader(pendingRequestsPath()))
             using (var csv = new CsvReader(reader, CultureInfo.InvariantCulture))
             {
                 csv.Read();
                 csv.ReadHeader();
+
 
                 while (csv.Read())
                 {
@@ -277,7 +345,7 @@ namespace HospitalPharmacyManagement
             }
 
             //notif requests
-            using (var reader = new StreamReader(notifRequestsPath))
+            using (var reader = new StreamReader(notifRequestsPath()))
             using (var csv = new CsvReader(reader, CultureInfo.InvariantCulture))
             {
                 csv.Read();
@@ -307,7 +375,7 @@ namespace HospitalPharmacyManagement
             }
 
             //aborted requests
-            using (var reader = new StreamReader(notifRequestsPath))
+            using (var reader = new StreamReader(notifAbortedRequestsPath()))
             using (var csv = new CsvReader(reader, CultureInfo.InvariantCulture))
             {
                 csv.Read();
@@ -348,7 +416,7 @@ namespace HospitalPharmacyManagement
             Console.WriteLine("Updating requests, please wait");
 
             //pending requests
-            using (var writer = new StreamWriter(tempPendingRequestsPath))
+            using (var writer = new StreamWriter(tempPendingRequestsPath()))
             using (var csvWriter = new CsvWriter(writer, CultureInfo.InvariantCulture))
             {
 
@@ -383,11 +451,11 @@ namespace HospitalPharmacyManagement
                 }
 
             }
-            File.Delete(pendingRequestsPath);
-            File.Move(tempPendingRequestsPath, pendingRequestsPath);
+            File.Delete(pendingRequestsPath());
+            File.Move(tempPendingRequestsPath(), pendingRequestsPath());
 
             //notif requests
-            using (var writer = new StreamWriter(tempNotifRequestsPath))
+            using (var writer = new StreamWriter(tempNotifRequestsPath()))
             using (var csvWriter = new CsvWriter(writer, CultureInfo.InvariantCulture))
             {
 
@@ -431,11 +499,11 @@ namespace HospitalPharmacyManagement
                 }
 
             }
-            File.Delete(notifRequestsPath);
-            File.Move(tempNotifRequestsPath, notifRequestsPath);
+            File.Delete(notifRequestsPath());
+            File.Move(tempNotifRequestsPath(), notifRequestsPath());
 
             //aborted requests
-            using (var writer = new StreamWriter(tempNotifAbortedRequestsPath))
+            using (var writer = new StreamWriter(tempNotifAbortedRequestsPath()))
             using (var csvWriter = new CsvWriter(writer, CultureInfo.InvariantCulture))
             {
 
@@ -459,7 +527,7 @@ namespace HospitalPharmacyManagement
 
                 csvWriter.NextRecord();
 
-                foreach (var request in notifFinishedRequests)
+                foreach (var request in notifAbortedRequests)
                 {
                     csvWriter.WriteField(request.ReqId);
                     csvWriter.WriteField(request.Username);
@@ -479,60 +547,158 @@ namespace HospitalPharmacyManagement
                 }
 
             }
-            File.Delete(notifAbortedRequestsPath);
-            File.Move(tempNotifAbortedRequestsPath, notifAbortedRequestsPath);
+            File.Delete(notifAbortedRequestsPath());
+            File.Move(tempNotifAbortedRequestsPath(), notifAbortedRequestsPath());
 
-            //finished requests !!!CHANGE THIS TO APPEND MODE!!!
-            using (var writer = new StreamWriter(tempFinishedRequestsPath))
+            //finished requests 
+            using (var reader = new StreamReader(initializeBranchPath()))
+            using (var csv = new CsvReader(reader, CultureInfo.InvariantCulture))
+            {
+                csv.Read();
+                csv.ReadHeader();
+                csv.Read();
+
+                bool initialFinishRequest = csv.GetField<bool>("InitialFinishRequest");
+                if (initialFinishRequest)
+                {
+                    using (var writer = new StreamWriter(finishedRequestsPath()))
+                    using (var csvWriter = new CsvWriter(writer, CultureInfo.InvariantCulture))
+                    {
+
+
+                        csvWriter.WriteField("ReqId");
+                        csvWriter.WriteField("Username");
+                        csvWriter.WriteField("Name");
+                        csvWriter.WriteField("StkId");
+
+                        csvWriter.WriteField("ItemRequest");
+                        csvWriter.WriteField("Quantity");
+                        csvWriter.WriteField("QuantityUnit");
+
+                        csvWriter.WriteField("Room");
+                        csvWriter.WriteField("TimeRequested");
+                        csvWriter.WriteField("IsAccepted");
+
+                        csvWriter.WriteField("PharmaUsername");
+                        csvWriter.WriteField("PharmaName");
+                        csvWriter.WriteField("TimeCompleted");
+
+                        csvWriter.NextRecord();
+
+                        foreach (var request in finishedRequests)
+                        {
+                            csvWriter.WriteField(request.ReqId);
+                            csvWriter.WriteField(request.Username);
+                            csvWriter.WriteField(request.Name);
+                            csvWriter.WriteField(request.StkId);
+                            csvWriter.WriteField(request.ItemRequest);
+                            csvWriter.WriteField(request.Quantity);
+                            csvWriter.WriteField(request.QuantityUnit);
+                            csvWriter.WriteField(request.Room);
+                            csvWriter.WriteField(request.TimeRequested);
+                            csvWriter.WriteField(request.IsAccepted);
+                            csvWriter.WriteField(request.PharmaUsername);
+                            csvWriter.WriteField(request.PharmaName);
+                            csvWriter.WriteField(request.TimeCompleted);
+
+                            csvWriter.NextRecord();
+                        }
+
+                    }
+                }
+                else
+                {
+                    var config = new CsvConfiguration(CultureInfo.InvariantCulture)
+                    {
+                        HasHeaderRecord = false,
+                    };
+
+                    using (var stream = File.Open(finishedRequestsPath(), FileMode.Append))
+                    using (var writer = new StreamWriter(stream))
+                    using (var csvWriter = new CsvWriter(writer, config))
+                    {
+                        foreach (var request in finishedRequests)
+                        {
+                            csvWriter.WriteField(request.ReqId);
+                            csvWriter.WriteField(request.Username);
+                            csvWriter.WriteField(request.Name);
+                            csvWriter.WriteField(request.StkId);
+                            csvWriter.WriteField(request.ItemRequest);
+                            csvWriter.WriteField(request.Quantity);
+                            csvWriter.WriteField(request.QuantityUnit);
+                            csvWriter.WriteField(request.Room);
+                            csvWriter.WriteField(request.TimeRequested);
+                            csvWriter.WriteField(request.IsAccepted);
+                            csvWriter.WriteField(request.PharmaUsername);
+                            csvWriter.WriteField(request.PharmaName);
+                            csvWriter.WriteField(request.TimeCompleted);
+
+                            csvWriter.NextRecord();
+                        }
+                    }
+                }
+                
+
+                
+
+            }
+            //update branch initialize - InitialFinishRequest used for proper initalize CSV file for finished request
+            using (var writer = new StreamWriter(initializeBranchPath()))
             using (var csvWriter = new CsvWriter(writer, CultureInfo.InvariantCulture))
             {
-
-
-                csvWriter.WriteField("ReqId");
-                csvWriter.WriteField("Username");
-                csvWriter.WriteField("Name");
-                csvWriter.WriteField("StkId");
-
-                csvWriter.WriteField("ItemRequest");
-                csvWriter.WriteField("Quantity");
-                csvWriter.WriteField("QuantityUnit");
-
-                csvWriter.WriteField("Room");
-                csvWriter.WriteField("TimeRequested");
-                csvWriter.WriteField("IsAccepted");
-
-                csvWriter.WriteField("PharmaUsername");
-                csvWriter.WriteField("PharmaName");
-                csvWriter.WriteField("TimeCompleted");
-
+                csvWriter.WriteField("InitialFinishRequest");
                 csvWriter.NextRecord();
-
-                foreach (var request in finishedRequests)
-                {
-                    csvWriter.WriteField(request.ReqId);
-                    csvWriter.WriteField(request.Username);
-                    csvWriter.WriteField(request.Name);
-                    csvWriter.WriteField(request.StkId);
-                    csvWriter.WriteField(request.ItemRequest);
-                    csvWriter.WriteField(request.Quantity);
-                    csvWriter.WriteField(request.QuantityUnit);
-                    csvWriter.WriteField(request.Room);
-                    csvWriter.WriteField(request.TimeRequested);
-                    csvWriter.WriteField(request.IsAccepted);
-                    csvWriter.WriteField(request.PharmaUsername);
-                    csvWriter.WriteField(request.PharmaName);
-                    csvWriter.WriteField(request.TimeCompleted);
-
-                    csvWriter.NextRecord();
-                }
-
+                csvWriter.WriteField(false);
+                csvWriter.NextRecord();
             }
-            File.Delete(finishedRequestsPath);
-            File.Move(tempFinishedRequestsPath, finishedRequestsPath);
-            finishedRequests.Clear();
+                finishedRequests.Clear();
 
             Console.ForegroundColor = ConsoleColor.Green;
             Console.WriteLine("Requests updated\n");
+        }
+
+        internal static void loadAdministrators()
+        {
+            Console.ForegroundColor = ConsoleColor.Cyan;
+            Console.WriteLine("Loading administrators, please wait");
+
+            //load main admin
+            using (var reader = new StreamReader(mainAdministratorPath()))
+            using (var csv = new CsvReader(reader, CultureInfo.InvariantCulture))
+            {
+                csv.Read();
+                csv.ReadHeader();
+                csv.Read();
+
+                string username = csv.GetField<string>("UserName");
+                string name = csv.GetField<string>("Name");
+                string password = csv.GetField<string>("Password");
+                staffs.Add(new MainAdministrator(username, name, password));
+
+            }
+            //load branch admins
+            for (int i = 0; i < branchesPath.Count; i++)
+            {
+                currentBranchPath = branchesPath[i];
+
+                using (var reader = new StreamReader(administratorPath()))
+                using (var csv = new CsvReader(reader, CultureInfo.InvariantCulture))
+                {
+                    csv.Read();
+                    csv.ReadHeader();
+                    csv.Read();
+
+                    string username = csv.GetField<string>("UserName");
+                    string name = csv.GetField<string>("Name");
+                    string password = csv.GetField<string>("Password");
+                    staffs.Add(new Administrator(username, name, password));
+
+                }
+            }
+
+            Console.ForegroundColor = ConsoleColor.Green;
+            Console.WriteLine("Administrators loaded\n");
+
         }
 
         //authentication values
@@ -544,12 +710,89 @@ namespace HospitalPharmacyManagement
 
         static void Main(string[] args)
         {
-            loadAvailableNumbers();
-            loadUserBase();
-            loadInventory();
-            loadRequests();
+            initialize();
+        }
 
-            authenticate();
+        internal static void initialize() //select branches
+        {
+            Console.Clear();
+
+            staffs.Clear();
+            pendingRequests.Clear();
+            notifFinishedRequests.Clear();
+            notifAbortedRequests.Clear();
+            finishedRequests.Clear();
+            stocks.Clear();
+
+            loadAdministrators();
+
+            Console.Clear();
+
+            displayHeader();
+            Console.ForegroundColor = ConsoleColor.Green;
+            Console.WriteLine("BRANCHES SELECTION PANEL\n");
+
+            int action;
+            Console.ForegroundColor= ConsoleColor.Blue;
+            Console.WriteLine("[0]Log in - Main Administrator\n\nBranches");
+            for (int i = 0; i < branchesName.Count; i++)
+            {
+                Console.WriteLine($"[{(i + 1)}]{branchesName[i]}");
+            }
+            action = inputInt(0,branchesName.Count,2);
+            if (action == 0)
+            {
+                Console.ForegroundColor = ConsoleColor.Blue;
+                Console.WriteLine($"Enter password for main administrator");
+                while (true)
+                {
+                    Console.ForegroundColor = ConsoleColor.White;
+                    Console.Write("->");
+                    authPassword = inputPassword();
+
+                    if (staffs[0].authenticatePassword(authPassword))
+                    {
+                        Console.Clear();
+                        displayHeader();
+                        Console.ForegroundColor = ConsoleColor.Green;
+                        Console.WriteLine($"Welcome, {staffs[0].Name}");
+                        break;
+                    }
+                    else
+                    {
+                        Console.ForegroundColor = ConsoleColor.Red;
+                        Console.WriteLine("\nIncorrect password");
+                    }
+                }
+
+                mainAdministrationPanel();
+            }
+            else
+            {
+                currentBranchIndex = action - 1;
+                currentBranchPath = branchesPath[currentBranchIndex];
+
+                Console.Clear();
+
+                staffs.Clear();
+                pendingRequests.Clear();
+                notifFinishedRequests.Clear();
+                notifAbortedRequests.Clear();
+                finishedRequests.Clear();
+                stocks.Clear();
+
+
+                loadAvailableNumbers();
+                loadUserBase();
+                loadInventory();
+                loadRequests();
+
+                authenticate();
+            }
+
+
+
+            
         }
 
         internal static void authenticate() // authenticate user
@@ -557,7 +800,7 @@ namespace HospitalPharmacyManagement
             Console.Clear();
             displayHeader();
             Console.ForegroundColor = ConsoleColor.Green;
-            Console.WriteLine("LOG IN PANEL\n");
+            Console.WriteLine($"LOG IN PANEL [{branchesName[currentBranchIndex]}]\n");
 
             //authenticating username
             Console.ForegroundColor = ConsoleColor.Blue;
@@ -633,14 +876,16 @@ namespace HospitalPharmacyManagement
 
         }
 
+
         //CLI
         internal static void pharmacistsPanel()
         {
+            ((Pharmacists)staffs[authUserIndex]).checkExpiration();
             int action, action2;
             Console.ForegroundColor = ConsoleColor.Blue;
             Console.WriteLine("\nSelect action\n[0]Display all pending request details\n[1]Display all stock details\n" +
-                "[2]Create item\n[3]Delete item\n[4]Modify stocks\n[5]Search an item\n[6]Search a pending request\n[7]Approve a request\n[8]Display all finished request details\n[9]Search a finished request\n[10]Log out");
-            action = inputInt(0, 10, 2);
+                "[2]Create item\n[3]Delete item\n[4]Modify stocks\n[5]Search an item\n[6]Search a pending request\n[7]Approve a request\n[8]Display all finished request details\n[9]Search a finished request\n[10]Search an item in other branches\n[11]Log out");
+            action = inputInt(0, 11, 2);
 
             switch (action)
             {
@@ -666,9 +911,6 @@ namespace HospitalPharmacyManagement
                     break;
                 case 4:
                     ((Pharmacists)staffs[authUserIndex]).modifyStock();
-
-
-
                     pharmacistsPanel();
                     break;
                 case 5:
@@ -689,6 +931,10 @@ namespace HospitalPharmacyManagement
                     break;
                 case 9:
                     staffs[authUserIndex].searchFinishedRequests();
+                    pharmacistsPanel();
+                    break;
+                case 10:
+                    ((Pharmacists)staffs[authUserIndex]).searchOtherBranchStock();
                     pharmacistsPanel();
                     break;
                 default:
@@ -747,9 +993,9 @@ namespace HospitalPharmacyManagement
         {
             int action;
             Console.ForegroundColor = ConsoleColor.Blue;
-            Console.WriteLine("\nSelect action\n[0]Create a user\n[1]Modify a user\n[2]Modify administrator details\n[3]Delete a user\n" +
-                "[4]Search a user\n[5]Display all user details\n[6]Display all pending request details\n[7]Search a pending request\n[8]Display all stock details\n[9]Search an item\n" +
-                "[10]Display all finished request details\n[11]Search a finished request\n[12]Log out");
+            Console.WriteLine("\nSelect action\n[0]Create a user\n[1]Modify a user\n[2]Delete a user\n" +
+                "[3]Search a user\n[4]Display all user details\n[5]Display all pending request details\n[6]Search a pending request\n[7]Display all stock details\n[8]Search an item\n" +
+                "[9]Display all finished request details\n[10]Search a finished request\n[11]Log out");
             action = inputInt(0, 12, 2);
 
             switch (action)
@@ -766,45 +1012,40 @@ namespace HospitalPharmacyManagement
                     administratorPanel();
                     break;
                 case 2:
-                    ((Administrator)staffs[authUserIndex]).modifyAdmin();
-
-                    administratorPanel();
-                    break;
-                case 3:
                     ((Administrator)staffs[authUserIndex]).deleteUser();
                     administratorPanel();
                     break;
-                case 4:
+                case 3:
                     ((Administrator)staffs[authUserIndex]).searchUser();
 
                     administratorPanel();
                     break;
-                case 5:
+                case 4:
                     ((Administrator)staffs[authUserIndex]).displayUsers();
 
                     administratorPanel();
                     break;
-                case 6:
+                case 5:
                     staffs[authUserIndex].displayAllPendingRequests();
                     administratorPanel();
                     break;
-                case 7:
+                case 6:
                     staffs[authUserIndex].searchPendingRequests();
                     administratorPanel();
                     break;
-                case 8:
+                case 7:
                     staffs[authUserIndex].displayAllStocks();
                     administratorPanel();
                     break;
-                case 9:
+                case 8:
                     staffs[authUserIndex].searchItem();
                     administratorPanel();
                     break;
-                case 10:
+                case 9:
                     staffs[authUserIndex].displayAllFinishedRequests();
                     administratorPanel();
                     break;
-                case 11:
+                case 10:
                     staffs[authUserIndex].searchFinishedRequests();
                     administratorPanel();
                     break;
@@ -815,13 +1056,42 @@ namespace HospitalPharmacyManagement
 
 
         }
+        internal static void mainAdministrationPanel()
+        {
+            int action;
+            Console.ForegroundColor = ConsoleColor.Blue;
+            Console.WriteLine("\nSelect action\n[0]Modify main administrator\n[1]Modify an administrator\n[2]Display all administrator details\n[3]Log out");
+            action = inputInt(0, 3, 2);
+
+            switch (action)
+            {
+
+                case 0:
+                    ((MainAdministrator)staffs[0]).modifyMainAdministrator();
+
+                    mainAdministrationPanel();
+                    break;
+                case 1:
+                    ((MainAdministrator)staffs[0]).modifyAdministrator();
+
+                    mainAdministrationPanel();
+                    break;
+                case 2:
+                    ((MainAdministrator)staffs[0]).displayAllAdministratorDetails();
+                    mainAdministrationPanel();
+                    break;
+                default:
+                    initialize();
+                    break;
+            }
+        }
 
         internal static void displayHeader()
         {
             Console.ForegroundColor = ConsoleColor.Yellow;
-            Console.Write("==================================================\n||");
+            Console.Write("==================================================================\n||");
             Console.ForegroundColor = ConsoleColor.Magenta;
-            Console.Write("Hospital Pharmacy ");
+            Console.Write("Cebu Provincial Hospital Pharmacy ");
             Console.ForegroundColor = ConsoleColor.Blue;
             Console.Write("Inventory and Request System");
             Console.ForegroundColor = ConsoleColor.Yellow;
@@ -829,7 +1099,7 @@ namespace HospitalPharmacyManagement
             Console.ForegroundColor = ConsoleColor.Green;
             Console.Write("Version 1.0");
             Console.ForegroundColor = ConsoleColor.Yellow;
-            Console.WriteLine("\t\t\t\t\t||\n==================================================\n");
+            Console.WriteLine("\t\t\t\t\t\t\t||\n==================================================================\n");
 
         }
 
