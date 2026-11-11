@@ -1,4 +1,6 @@
+using CsvHelper;
 using System.Collections;
+using System.Globalization;
 
 namespace HospitalPharmacyManagement
 {
@@ -149,6 +151,7 @@ namespace HospitalPharmacyManagement
         internal virtual void displayAllFinishedRequests()
         {
             // for medical staff, only display the request that belongs to them
+            Program.loadFinishedRequests();
 
             if (Program.notifFinishedRequests.Count == 0 && Program.notifAbortedRequests.Count == 0 && Program.finishedRequests.Count == 0)
             {
@@ -186,11 +189,13 @@ namespace HospitalPharmacyManagement
                              $"{Program.finishedRequests[i].TimeCompleted}");
                 }
             }
+
+            Program.finishedRequests.Clear();
         }
 
         internal virtual void searchFinishedRequests()
         {
-
+            Program.loadFinishedRequests();
             // for medical staff, only display the request that belongs to them
 
             string tempReq;
@@ -291,6 +296,7 @@ namespace HospitalPharmacyManagement
 
                 }
             }
+            Program.finishedRequests.Clear();
         }
 
         internal void displayAllStocks()
@@ -620,6 +626,7 @@ namespace HospitalPharmacyManagement
 
         internal override void searchFinishedRequests()
         {
+            Program.loadFinishedRequests();
 
             // for medical staff, only display the request that belongs to them
 
@@ -688,10 +695,14 @@ namespace HospitalPharmacyManagement
 
                 }
             }
+
+            Program.finishedRequests.Clear();
         }
 
         internal override void displayAllFinishedRequests()
         {
+            Program.loadFinishedRequests();
+        
             // for medical staff, only display the request that belongs to them
             bool isExist = false;
 
@@ -727,7 +738,7 @@ namespace HospitalPharmacyManagement
 
             }
 
-
+            Program.finishedRequests.Clear();
         }
 
         internal void cancelRequest()
@@ -870,6 +881,7 @@ namespace HospitalPharmacyManagement
                                     Program.notifFinishedRequests.Add(Program.pendingRequests[reqIndex]);
                                     Program.pendingRequests.RemoveAt(reqIndex);
                                     Program.updateRequests();
+                                    Program.updateInventory();
                                     Console.ForegroundColor = ConsoleColor.Green;
                                     Console.WriteLine("Request accepted");
 
@@ -956,6 +968,7 @@ namespace HospitalPharmacyManagement
 
                         Program.stocks.RemoveAt(stockIndex);
                         Program.updateInventory();
+                        Program.updateRequests();
                         Console.ForegroundColor = ConsoleColor.Green;
                         Console.WriteLine("Item deleted");
                         Console.ForegroundColor = ConsoleColor.Blue;
@@ -1083,8 +1096,10 @@ namespace HospitalPharmacyManagement
 
         internal void createItem()
         {
-            string item, unit;
+            string item, unit , shelf;
             double quantity;
+            int exp, expMonth, expYear, expDay;
+            DateOnly expiration;
             Console.ForegroundColor = ConsoleColor.Blue;
             Console.WriteLine("Enter name of the item");
             item = Program.inputMandatoryText();
@@ -1097,7 +1112,63 @@ namespace HospitalPharmacyManagement
             Console.WriteLine("Enter quantity");
             quantity = Program.inputDouble(0, 0, 0);
 
-            Program.stocks.Add(new($"stk{Program.availableStockNumber}", item, quantity, unit));
+            Console.ForegroundColor = ConsoleColor.Blue;
+            Console.WriteLine("Enter shelf placement");
+            shelf = Program.inputMandatoryText();
+
+            Console.ForegroundColor = ConsoleColor.Blue;
+            Console.WriteLine("Does the item contain an expiration date?\n[0]Yes\n[1]No");
+            exp = Program.inputInt(0,1,2);
+
+            switch(exp)
+            {
+                case 0:
+                    while (true)
+                    {
+                        try
+                        {
+                            Console.ForegroundColor = ConsoleColor.Blue;
+                            Console.WriteLine("Enter year of expiration");
+                            expYear = Program.inputInt(2000, 0, 0);
+
+                            Console.ForegroundColor = ConsoleColor.Blue;
+                            Console.WriteLine("Enter month of expiration (1-12)");
+                            expMonth = Program.inputInt(1, 12, 2);
+
+                            Console.ForegroundColor = ConsoleColor.Blue;
+                            Console.WriteLine("Enter day of expiration");
+                            expDay = Program.inputInt(1, 31, 2);
+
+                            expiration = DateOnly.Parse($"{expYear}-{expMonth}-{expDay}");
+                            if(expiration >= DateOnly.FromDateTime(DateTime.Today))
+                            {
+                                break;
+                            }
+                            else
+                            {
+                                Console.ForegroundColor = ConsoleColor.Red;
+                                Console.WriteLine("Invalid Date (item already expired), try again");
+                            }
+                        }
+                        catch (Exception e) 
+                        {
+                            Console.ForegroundColor= ConsoleColor.Red;
+                            Console.WriteLine("Invalid Date, try again");
+                        }
+                        
+                    }
+                    
+
+                    Program.stocks.Add(new($"stk{Program.availableStockNumber}", item, quantity, unit, shelf, true, expiration));
+                    break;
+                default:
+                    Program.stocks.Add(new($"stk{Program.availableStockNumber}", item, quantity, unit , shelf , false , DateOnly.FromDateTime(DateTime.Today)));
+                    break;
+            }
+
+
+
+            
 
             Program.availableStockNumber++;
             Program.updateAvailableNumbers();
@@ -1105,11 +1176,137 @@ namespace HospitalPharmacyManagement
 
             Console.ForegroundColor = ConsoleColor.Green;
             Console.WriteLine("Item registered");
-            Console.WriteLine($"Stock ID: stk{(Program.availableStockNumber - 1)}\nItem: {item}\nQuantity: {quantity}\nUnit: {unit}");
+            Console.WriteLine($"Stock ID: stk{(Program.availableStockNumber - 1)}\nItem: {item}\nQuantity: {quantity}\nUnit: {unit}\nShelf: {shelf}");
 
         }
-    }
 
+        internal void searchOtherBranchStock()
+        {
+            string tempItem;
+            List<string> similarItemsName = new List<string> { };
+            List<double> similarItemsQuantity = new List<double> { };
+            List<string> similarItemsBranch = new List<string> { };
+            List<string> similarItemsUnit = new List<string> { };
+
+            Console.ForegroundColor = ConsoleColor.Blue;
+            Console.WriteLine("Enter name of item");
+            tempItem = Program.inputMandatoryText();
+
+            Console.ForegroundColor = ConsoleColor.Green;
+            Console.WriteLine("Searching item in other branches");
+            for (int i = 0; i < Program.branchesName.Count; i++)
+            {
+                if(Program.currentBranchIndex == i)
+                {
+                    continue;
+                }
+
+                Program.currentBranchPath = Program.branchesPath[i];
+
+                using (var reader = new StreamReader(Program.inventoryPath()))
+                using (var csv = new CsvReader(reader, CultureInfo.InvariantCulture))
+                {
+                    csv.Read();
+                    csv.ReadHeader();
+
+                    while (csv.Read())
+                    {
+                        string item = csv.GetField<string>("Item");
+                        double quantity = csv.GetField<double>("Quantity");
+                        string unit = csv.GetField<string>("Unit");
+
+                        if (item.Contains(tempItem, StringComparison.OrdinalIgnoreCase))
+                        {
+                            similarItemsName.Add(item);
+                            similarItemsQuantity.Add(quantity);
+                            similarItemsBranch.Add(Program.branchesName[i]);
+                            similarItemsUnit.Add(unit);
+                        }
+                        
+
+                    }
+
+                }
+                
+            }
+
+            if (similarItemsName.Count == 0)
+            {
+                Console.ForegroundColor = ConsoleColor.Red;
+                Console.WriteLine("Item not found in other branches");
+            }
+            else
+            {
+                Console.ForegroundColor = ConsoleColor.Green;
+                Console.WriteLine("Similar items\nItem | Quantity | Unit | Branch");
+                Console.ForegroundColor = ConsoleColor.Yellow;
+                for (int i = 0; i < similarItemsName.Count; i++)
+                {
+                    Console.WriteLine($"{similarItemsName[i]} | {similarItemsQuantity[i]} | {similarItemsUnit[i]} |{similarItemsBranch[i]}");
+                }
+            }
+            Program.currentBranchPath = Program.branchesPath[Program.currentBranchIndex];
+        }
+
+        internal void checkExpiration()
+        {
+            DateOnly today = DateOnly.FromDateTime(DateTime.Today);
+
+            bool isExist = false;
+            bool isExist2 = false;
+
+            foreach(var stock in Program.stocks)
+            {
+                if (stock.Expiration <= today && stock.HasExpiration)
+                {
+                    isExist = true;
+                }
+                else if (stock.Expiration <= today.AddDays(7) && stock.HasExpiration)
+                {
+                    isExist2 = true;
+                }
+
+                if(isExist && isExist2)
+                {
+                    break;
+                }
+            }
+
+            if(isExist)
+            {
+                Console.ForegroundColor = ConsoleColor.Red;
+                Console.WriteLine("Already expired items\nStock ID | Item | Shelf | Quantity | Unit | Expiration Date (MM:DD:YYYY)");
+                Console.ForegroundColor = ConsoleColor.Yellow;
+                foreach (var stock in Program.stocks)
+                {
+                    if (stock.Expiration <= today && stock.HasExpiration)
+                    {
+                        Console.WriteLine($"{stock.StockId} | {stock.Item} | {stock.Shelf} | {stock.Quantity} | {stock.Unit} | {stock.Expiration}");
+                    }
+                }
+            }
+
+            if (isExist2)
+            {
+                Console.ForegroundColor = ConsoleColor.Red;
+                Console.WriteLine("\nAlmost expired items (<= 7 days)\nStock ID | Item | Shelf | Quantity | Unit | Expiration Date (MM:DD:YYYY)");
+                Console.ForegroundColor = ConsoleColor.Yellow;
+                foreach (var stock in Program.stocks)
+                {
+                    if (stock.Expiration <= today.AddDays(7) && stock.HasExpiration)
+                    {
+                        Console.WriteLine($"{stock.StockId} | {stock.Item} | {stock.Shelf} | {stock.Quantity} | {stock.Unit} | {stock.Expiration}");
+                    }
+                }
+            }
+            Console.WriteLine();
+
+
+
+            
+        }
+    }
+    
     internal class Administrator : Staff
     {
         internal Administrator(string username, string name, string password)
@@ -1272,42 +1469,6 @@ namespace HospitalPharmacyManagement
 
             }
         }
-        internal void modifyAdmin()
-        {
-            string tempName, tempPassword;
-            Console.ForegroundColor = ConsoleColor.Green;
-            Console.WriteLine($"Modifying details for administrator");
-
-            //modifying Name
-            Console.ForegroundColor = ConsoleColor.Blue;
-            Console.WriteLine($"Enter new name (leave blank to use current name)");
-            Console.ForegroundColor = ConsoleColor.White;
-            Console.Write("->");
-            tempName = Console.ReadLine();
-            if (!String.IsNullOrWhiteSpace(tempName))
-            {
-                Program.staffs[0].modifyName(Program.staffs[Program.authUserIndex].IsAdmin, tempName);
-            }
-
-            //modifying password
-            Console.ForegroundColor = ConsoleColor.Blue;
-            Console.WriteLine($"Enter new password (leave blank to use current password)");
-            Console.ForegroundColor = ConsoleColor.White;
-            Console.Write("->");
-            tempPassword = Console.ReadLine();
-            if (!String.IsNullOrWhiteSpace(tempPassword))
-            {
-                Program.staffs[0].modifyPassword(Program.staffs[Program.authUserIndex].IsAdmin, tempPassword);
-            }
-
-            Program.updateUserBase(true);
-
-            Console.ForegroundColor = ConsoleColor.Green;
-            Console.WriteLine("Administrator Modified");
-            Console.ForegroundColor = ConsoleColor.Blue;
-            Console.WriteLine("Press any key to continue");
-            Console.ReadKey();
-        }
 
         internal void modifyUser()
         {
@@ -1437,6 +1598,142 @@ namespace HospitalPharmacyManagement
                     Console.ForegroundColor = ConsoleColor.Red;
                     Console.WriteLine("Passowrds does not match, please try again");
                 }
+
+            }
+        }
+
+    }
+
+    internal class MainAdministrator : Administrator
+    {
+        internal MainAdministrator(string username, string name, string password) : base(username , name, password){}
+
+
+        internal void modifyMainAdministrator()
+        {
+            string tempName, tempPassword;
+            Console.ForegroundColor = ConsoleColor.Green;
+            Console.WriteLine($"Modifying details for main administrator");
+
+            //modifying Name
+            Console.ForegroundColor = ConsoleColor.Blue;
+            Console.WriteLine($"Enter new name (leave blank to use current name)");
+            Console.ForegroundColor = ConsoleColor.White;
+            Console.Write("->");
+            tempName = Console.ReadLine();
+            if (!String.IsNullOrWhiteSpace(tempName))
+            {
+                Program.staffs[0].modifyName(true, tempName);
+            }
+
+            //modifying password
+            Console.ForegroundColor = ConsoleColor.Blue;
+            Console.WriteLine($"Enter new password (leave blank to use current password)");
+            Console.ForegroundColor = ConsoleColor.White;
+            Console.Write("->");
+            tempPassword = Console.ReadLine();
+            if (!String.IsNullOrWhiteSpace(tempPassword))
+            {
+                Program.staffs[0].modifyPassword(true, tempPassword);
+            }
+
+            using (var writer = new StreamWriter(Program.mainAdministratorPath()))
+            using (var csvWriter = new CsvWriter(writer, CultureInfo.InvariantCulture))
+            {
+                csvWriter.WriteField("UserName");
+                csvWriter.WriteField("Name");
+                csvWriter.WriteField("Password");
+                csvWriter.NextRecord();
+
+                csvWriter.WriteField(Program.staffs[0].Username);
+                csvWriter.WriteField(Program.staffs[0].Name);
+                csvWriter.WriteField(Program.staffs[0].requestPassword(true));
+                csvWriter.NextRecord();
+            }
+
+
+            Console.ForegroundColor = ConsoleColor.Green;
+            Console.WriteLine("Main administrator Modified");
+            Console.ForegroundColor = ConsoleColor.Blue;
+            Console.WriteLine("Press any key to continue");
+            Console.ReadKey();
+        }
+
+        internal void modifyAdministrator()
+        {
+
+            Console.ForegroundColor= ConsoleColor.Blue;
+            Console.WriteLine("Select branch");
+            for (int i = 0; i < Program.branchesPath.Count; i++)
+            {
+                Console.WriteLine($"[{i}]{Program.branchesName[i]}");
+            }
+            Program.currentBranchIndex = Program.inputInt(0, (Program.branchesPath.Count - 1), 2);
+            Program.currentBranchPath = Program.branchesPath[Program.currentBranchIndex];
+
+            
+                string tempName, tempPassword;
+                Console.ForegroundColor = ConsoleColor.Green;
+                Console.WriteLine($"Modifying details for administrator [{Program.branchesName[Program.currentBranchIndex]}]");
+
+                //modifying Name
+                Console.ForegroundColor = ConsoleColor.Blue;
+                Console.WriteLine($"Enter new name (leave blank to use current name)");
+                Console.ForegroundColor = ConsoleColor.White;
+                Console.Write("->");
+                tempName = Console.ReadLine();
+                if (!String.IsNullOrWhiteSpace(tempName))
+                {
+                    Program.staffs[Program.currentBranchIndex+1].modifyName(true, tempName);
+                }
+
+                //modifying password
+                Console.ForegroundColor = ConsoleColor.Blue;
+                Console.WriteLine($"Enter new password (leave blank to use current password)");
+                Console.ForegroundColor = ConsoleColor.White;
+                Console.Write("->");
+                tempPassword = Console.ReadLine();
+                if (!String.IsNullOrWhiteSpace(tempPassword))
+                {
+                    Program.staffs[Program.currentBranchIndex + 1].modifyPassword(true, tempPassword);
+                }
+
+            
+            using (var writer = new StreamWriter(Program.administratorPath()))
+            using (var csvWriter = new CsvWriter(writer, CultureInfo.InvariantCulture))
+            {
+                csvWriter.WriteField("UserName");
+                csvWriter.WriteField("Name");
+                csvWriter.WriteField("Password");
+                csvWriter.NextRecord();
+
+                csvWriter.WriteField(Program.staffs[Program.currentBranchIndex + 1].Username);
+                csvWriter.WriteField(Program.staffs[Program.currentBranchIndex + 1].Name);
+                csvWriter.WriteField(Program.staffs[Program.currentBranchIndex + 1].requestPassword(true));
+                csvWriter.NextRecord();
+            }
+
+
+
+
+
+            Console.ForegroundColor = ConsoleColor.Green;
+            Console.WriteLine("Administrator Modified");
+            Console.ForegroundColor = ConsoleColor.Blue;
+            Console.WriteLine("Press any key to continue");
+            Console.ReadKey();
+
+        }
+
+        internal void displayAllAdministratorDetails()
+        {
+            Console.ForegroundColor= ConsoleColor.Green;
+            Console.WriteLine("Displaying all administrators");
+            Console.WriteLine("Name | Password | Branch");
+            Console.ForegroundColor = ConsoleColor.Yellow;
+            for (int i = 0; i<Program.branchesName.Count; i++)
+            {
+                Console.WriteLine($"{Program.staffs[i+1].Name} | {Program.staffs[i+1].requestPassword(true)} | {Program.branchesName[i]}");
 
             }
         }

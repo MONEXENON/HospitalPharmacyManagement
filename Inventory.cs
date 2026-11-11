@@ -173,17 +173,40 @@ namespace HospitalPharmacyManagement
 
     internal class Stock
     {
-        private string unit, item, stockId;
-        private double quantity;
 
-        internal Stock(string stockId, string item, double quantity, string unit)
+        //shelf - where it is located
+        private string unit, item, stockId , shelf;
+
+        DateOnly expiration;
+        private double quantity;
+        bool hasExpiration;
+
+
+        internal Stock(string stockId, string item, double quantity, string unit, string shelf , bool hasExpiration ,DateOnly expiration)
         {
             this.stockId = stockId;
             this.item = item;
             this.quantity = quantity;
             this.unit = unit;
+            this.shelf = shelf;
+            this.expiration = expiration;
+            this.hasExpiration = hasExpiration;
         }
 
+        internal DateOnly Expiration
+        {
+            get { return this.expiration; }
+        }
+
+        internal bool HasExpiration
+        {
+            get { return this.hasExpiration; }
+        }
+
+        internal string Shelf
+        {
+            get { return this.shelf; }
+        }
         internal void modifyItem(string item)
         {
             this.item = item;
