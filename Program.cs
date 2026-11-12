@@ -2,12 +2,23 @@
 using CsvHelper.Configuration;
 using CsvHelper.Configuration.Attributes;
 using HospitalPharmacyManagement;
+using Spectre.Console;
 using System.ComponentModel.DataAnnotations;
 using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Net.Security;
 
+
+//to do list
+
+//improve item searching system
+//fix guestuser (copy revised searching system)
+//revise request rejection system (quantity)
+//revise finishedRequests file handling (do not load in memory)
+//improve ui with spectre
+//add graph reports
+//add all district hospitals
 
 namespace HospitalPharmacyManagement
 {
@@ -259,8 +270,9 @@ namespace HospitalPharmacyManagement
                     string shelf = csv.GetField<string>("Shelf");
                     bool hasExpiration = csv.GetField<bool>("HasExpiration");
                     DateOnly expiration = csv.GetField<DateOnly>("Expiration");
+                    bool reqPrescription = csv.GetField<bool>("ReqPrescription");
 
-                    stocks.Add(new Stock(stockId, item, quantity, unit, shelf, hasExpiration , expiration));
+                    stocks.Add(new Stock(stockId, item, quantity, unit, shelf, hasExpiration , expiration , reqPrescription));
 
                 }
 
@@ -287,7 +299,7 @@ namespace HospitalPharmacyManagement
                 csvWriter.WriteField("Shelf");
                 csvWriter.WriteField("HasExpiration");
                 csvWriter.WriteField("Expiration");
-
+                csvWriter.WriteField("ReqPrescription");
                 csvWriter.NextRecord();
 
                 foreach (var stock in stocks)
@@ -300,6 +312,7 @@ namespace HospitalPharmacyManagement
                     csvWriter.WriteField(stock.Shelf);
                     csvWriter.WriteField(stock.HasExpiration);
                     csvWriter.WriteField(stock.Expiration);
+                    csvWriter.WriteField(stock.ReqPrescription);
 
                     csvWriter.NextRecord();
                 }
@@ -710,6 +723,49 @@ namespace HospitalPharmacyManagement
 
         static void Main(string[] args)
         {
+            
+            /*
+            string[] options = { "Start Game", "Load Save", "Options", "Exit" };
+            int selectedIndex = 0;
+            ConsoleKey key;
+
+            Console.CursorVisible = false;
+
+            do
+            {
+                Console.Clear();
+                Console.WriteLine("Use Up/Down arrows to navigate and Enter to select:\n");
+
+                for (int i = 0; i < options.Length; i++)
+                {
+                    if (i == selectedIndex)
+                    {
+                        Console.ForegroundColor = ConsoleColor.Green;
+                        Console.WriteLine($"> {options[i]}");
+                        Console.ResetColor();
+                    }
+                    else
+                    {
+                        Console.WriteLine($"  {options[i]}");
+                    }
+                }
+
+                key = Console.ReadKey(true).Key;
+
+                if (key == ConsoleKey.UpArrow)
+                {
+                    selectedIndex = (selectedIndex == 0) ? options.Length - 1 : selectedIndex - 1;
+                }
+                else if (key == ConsoleKey.DownArrow)
+                {
+                    selectedIndex = (selectedIndex == options.Length - 1) ? 0 : selectedIndex + 1;
+                }
+
+            } while (key != ConsoleKey.Enter);
+
+            Console.CursorVisible = true;
+            */
+
             initialize();
         }
 
@@ -797,20 +853,28 @@ namespace HospitalPharmacyManagement
 
         internal static void authenticate() // authenticate user
         {
+            
             Console.Clear();
             displayHeader();
+
+            bool isGuest = false;
             Console.ForegroundColor = ConsoleColor.Green;
             Console.WriteLine($"LOG IN PANEL [{branchesName[currentBranchIndex]}]\n");
 
             //authenticating username
             Console.ForegroundColor = ConsoleColor.Blue;
-            Console.WriteLine("Enter username");
+            Console.WriteLine("Enter username (enter \"guest\" for guest mode)");
             while (true)
             {
                 userNameAuthenticated = false;
                 Console.ForegroundColor = ConsoleColor.White;
                 Console.Write("->");
                 authUsername = Console.ReadLine();
+                if(string.Equals(authUsername, "guest", StringComparison.Ordinal))
+                {
+                    isGuest = true;
+                    break;
+                }
 
                 for (int i = 0; i < staffs.Count; i++)
                 {
@@ -839,6 +903,15 @@ namespace HospitalPharmacyManagement
             //authenticating password
             while (true)
             {
+                if(isGuest)
+                {
+                    Console.Clear();
+                    displayHeader();
+                    Console.ForegroundColor = ConsoleColor.Green;
+                    Console.WriteLine($"Welcome, Guest");
+                    guestUserPanel();
+                    break;
+                }
                 Console.ForegroundColor = ConsoleColor.White;
                 Console.Write("->");
                 authPassword = inputPassword();
@@ -881,7 +954,7 @@ namespace HospitalPharmacyManagement
         internal static void pharmacistsPanel()
         {
             ((Pharmacists)staffs[authUserIndex]).checkExpiration();
-            int action, action2;
+            int action;
             Console.ForegroundColor = ConsoleColor.Blue;
             Console.WriteLine("\nSelect action\n[0]Display all pending request details\n[1]Display all stock details\n" +
                 "[2]Create item\n[3]Delete item\n[4]Modify stocks\n[5]Search an item\n[6]Search a pending request\n[7]Approve a request\n[8]Display all finished request details\n[9]Search a finished request\n[10]Search an item in other branches\n[11]Log out");
@@ -1082,6 +1155,111 @@ namespace HospitalPharmacyManagement
                     break;
                 default:
                     initialize();
+                    break;
+            }
+        }
+
+        internal static void guestUserPanel()
+        {
+            int action;
+            Console.ForegroundColor = ConsoleColor.Blue;
+            Console.WriteLine("\nSelect action\n[0]Display all pharmacy products\n[1]Search an item\n[2]Search an item in other branches\n[3]Log out");
+            action = inputInt(0, 3, 2);
+
+            switch (action)
+            { 
+                case 0:
+                    if (Program.stocks.Count == 0)
+                    {
+                        Console.ForegroundColor = ConsoleColor.Red;
+                        Console.WriteLine("There are no stocks to display");
+                    }
+                    else
+                    {
+                        Console.ForegroundColor = ConsoleColor.Green;
+                        Console.WriteLine("All pharmacy products\nItem | Quantity | Unit ");
+                        Console.ForegroundColor = ConsoleColor.Yellow;
+                        for (int i = 0; i < Program.stocks.Count; i++)
+                        {
+                            Console.WriteLine($"{Program.stocks[i].Item} | {Program.stocks[i].Quantity} | {Program.stocks[i].Unit}");
+                        }
+                    }
+                    guestUserPanel();
+                    break;
+                case 1:
+                    
+                    guestUserPanel();
+                    break;
+                case 2:
+                    string tempItem;
+                    List<string> similarItemsName = new List<string> { };
+                    List<double> similarItemsQuantity = new List<double> { };
+                    List<string> similarItemsBranch = new List<string> { };
+                    List<string> similarItemsUnit = new List<string> { };
+
+                    Console.ForegroundColor = ConsoleColor.Blue;
+                    Console.WriteLine("Enter name of item");
+                    tempItem = Program.inputMandatoryText();
+
+                    Console.ForegroundColor = ConsoleColor.Green;
+                    Console.WriteLine("Searching item in other branches");
+                    for (int i = 0; i < Program.branchesName.Count; i++)
+                    {
+                        if (Program.currentBranchIndex == i)
+                        {
+                            continue;
+                        }
+
+                        Program.currentBranchPath = Program.branchesPath[i];
+
+                        using (var reader = new StreamReader(Program.inventoryPath()))
+                        using (var csv = new CsvReader(reader, CultureInfo.InvariantCulture))
+                        {
+                            csv.Read();
+                            csv.ReadHeader();
+
+                            while (csv.Read())
+                            {
+                                string item = csv.GetField<string>("Item");
+                                double quantity = csv.GetField<double>("Quantity");
+                                string unit = csv.GetField<string>("Unit");
+
+                                if (item.Contains(tempItem, StringComparison.OrdinalIgnoreCase))
+                                {
+                                    similarItemsName.Add(item);
+                                    similarItemsQuantity.Add(quantity);
+                                    similarItemsBranch.Add(Program.branchesName[i]);
+                                    similarItemsUnit.Add(unit);
+                                }
+
+
+                            }
+
+                        }
+
+                    }
+
+                    if (similarItemsName.Count == 0)
+                    {
+                        Console.ForegroundColor = ConsoleColor.Red;
+                        Console.WriteLine("Item not found in other branches");
+                    }
+                    else
+                    {
+                        Console.ForegroundColor = ConsoleColor.Green;
+                        Console.WriteLine("Similar items\nItem | Quantity | Unit | Branch");
+                        Console.ForegroundColor = ConsoleColor.Yellow;
+                        for (int i = 0; i < similarItemsName.Count; i++)
+                        {
+                            Console.WriteLine($"{similarItemsName[i]} | {similarItemsQuantity[i]} | {similarItemsUnit[i]} |{similarItemsBranch[i]}");
+                        }
+                    }
+                    Program.currentBranchPath = Program.branchesPath[Program.currentBranchIndex];
+                    guestUserPanel();
+                    break;
+                default:
+
+                    authenticate();
                     break;
             }
         }

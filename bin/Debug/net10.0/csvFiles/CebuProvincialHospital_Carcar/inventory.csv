@@ -1,1 +1,1 @@
-StockId,Item,Quantity,Unit,Shelf,HasExpiration,Expiration
+StockId,Item,Quantity,Unit,Shelf,HasExpiration,Expiration,ReqPrescription

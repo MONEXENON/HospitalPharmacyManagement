@@ -1,22 +1,18 @@
 {
   "Version": 1,
-  "WorkspaceRootPath": "C:\\Users\\Reymund\\source\\repos\\HospitalPharmacyManagement\\",
+  "WorkspaceRootPath": "C:\\Users\\USER\\Desktop\\HospitalPharmacyManagement\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{A6DE7055-1561-51A4-51D3-4E98476E027D}|HospitalPharmacyManagement.csproj|c:\\users\\reymund\\source\\repos\\hospitalpharmacymanagement\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "AbsoluteMoniker": "D:0:0:{A6DE7055-1561-51A4-51D3-4E98476E027D}|HospitalPharmacyManagement.csproj|c:\\users\\user\\desktop\\hospitalpharmacymanagement\\users.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A6DE7055-1561-51A4-51D3-4E98476E027D}|HospitalPharmacyManagement.csproj|solutionrelative:users.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A6DE7055-1561-51A4-51D3-4E98476E027D}|HospitalPharmacyManagement.csproj|c:\\users\\user\\desktop\\hospitalpharmacymanagement\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{A6DE7055-1561-51A4-51D3-4E98476E027D}|HospitalPharmacyManagement.csproj|solutionrelative:program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:2:0:{A6DE7055-1561-51A4-51D3-4E98476E027D}|HospitalPharmacyManagement.csproj|c:\\users\\reymund\\source\\repos\\hospitalpharmacymanagement\\users.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:2:0:{A6DE7055-1561-51A4-51D3-4E98476E027D}|HospitalPharmacyManagement.csproj|solutionrelative:users.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{A6DE7055-1561-51A4-51D3-4E98476E027D}|HospitalPharmacyManagement.csproj|c:\\users\\reymund\\source\\repos\\hospitalpharmacymanagement\\inventory.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "AbsoluteMoniker": "D:0:0:{A6DE7055-1561-51A4-51D3-4E98476E027D}|HospitalPharmacyManagement.csproj|c:\\users\\user\\desktop\\hospitalpharmacymanagement\\inventory.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{A6DE7055-1561-51A4-51D3-4E98476E027D}|HospitalPharmacyManagement.csproj|solutionrelative:inventory.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:1:0:{A6DE7055-1561-51A4-51D3-4E98476E027D}|HospitalPharmacyManagement.csproj|c:\\users\\reymund\\source\\repos\\hospitalpharmacymanagement\\users.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:1:0:{A6DE7055-1561-51A4-51D3-4E98476E027D}|HospitalPharmacyManagement.csproj|solutionrelative:users.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     }
   ],
   "DocumentGroupContainers": [
@@ -26,80 +22,49 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 1,
+          "SelectedChildIndex": 2,
           "Children": [
-            {
-              "$type": "Document",
-              "DocumentIndex": 0,
-              "Title": "Program.cs",
-              "DocumentMoniker": "C:\\Users\\Reymund\\source\\repos\\HospitalPharmacyManagement\\Program.cs",
-              "RelativeDocumentMoniker": "Program.cs",
-              "ToolTip": "C:\\Users\\Reymund\\source\\repos\\HospitalPharmacyManagement\\Program.cs",
-              "RelativeToolTip": "Program.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAABMAAADGAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-10-13T17:13:20.167Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 3,
-              "Title": "Users.cs",
-              "DocumentMoniker": "C:\\Users\\Reymund\\source\\repos\\HospitalPharmacyManagement\\Users.cs",
-              "RelativeDocumentMoniker": "Users.cs",
-              "ToolTip": "C:\\Users\\Reymund\\source\\repos\\HospitalPharmacyManagement\\Users.cs",
-              "RelativeToolTip": "Users.cs",
-              "ViewState": "AgIAAAMCAAAAAAAAAAAUwHICAAA3AAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-10-28T10:22:40.374Z",
-              "EditorCaption": ""
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "Orientation": 0,
-      "VerticalTabListWidth": 256,
-      "FloatingWindowState": {
-        "Id": "de1d630e-b2c1-4f8e-90fe-d8699182cfd2",
-        "Display": 1,
-        "X": -31,
-        "Y": 82,
-        "Width": 1552,
-        "Height": 789,
-        "WindowState": 2
-      },
-      "DocumentGroups": [
-        {
-          "DockedWidth": 200,
-          "SelectedChildIndex": 0,
-          "Children": [
-            {
-              "$type": "Document",
-              "DocumentIndex": 1,
-              "Title": "Users.cs",
-              "DocumentMoniker": "C:\\Users\\Reymund\\source\\repos\\HospitalPharmacyManagement\\Users.cs",
-              "RelativeDocumentMoniker": "Users.cs",
-              "ToolTip": "C:\\Users\\Reymund\\source\\repos\\HospitalPharmacyManagement\\Users.cs",
-              "RelativeToolTip": "Users.cs",
-              "ViewState": "AgIAABUAAAAAAAAAAAAowMQAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-11-11T03:22:25.463Z",
-              "EditorCaption": ""
-            },
             {
               "$type": "Document",
               "DocumentIndex": 2,
               "Title": "Inventory.cs",
-              "DocumentMoniker": "C:\\Users\\Reymund\\source\\repos\\HospitalPharmacyManagement\\Inventory.cs",
+              "DocumentMoniker": "C:\\Users\\USER\\Desktop\\HospitalPharmacyManagement\\Inventory.cs",
               "RelativeDocumentMoniker": "Inventory.cs",
-              "ToolTip": "C:\\Users\\Reymund\\source\\repos\\HospitalPharmacyManagement\\Inventory.cs",
+              "ToolTip": "C:\\Users\\USER\\Desktop\\HospitalPharmacyManagement\\Inventory.cs",
               "RelativeToolTip": "Inventory.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAALMAAAAQAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-11-11T01:04:15.37Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-11-12T08:28:24.519Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "Program.cs",
+              "DocumentMoniker": "C:\\Users\\USER\\Desktop\\HospitalPharmacyManagement\\Program.cs",
+              "RelativeDocumentMoniker": "Program.cs",
+              "ToolTip": "C:\\Users\\USER\\Desktop\\HospitalPharmacyManagement\\Program.cs",
+              "RelativeToolTip": "Program.cs",
+              "ViewState": "AgIAABsBAAAAAAAAAAAgwBEDAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-12T08:25:26.121Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "Users.cs",
+              "DocumentMoniker": "C:\\Users\\USER\\Desktop\\HospitalPharmacyManagement\\Users.cs",
+              "RelativeDocumentMoniker": "Users.cs",
+              "ToolTip": "C:\\Users\\USER\\Desktop\\HospitalPharmacyManagement\\Users.cs",
+              "RelativeToolTip": "Users.cs",
+              "ViewState": "AgIAADoDAAAAAAAAAAAkwOMEAAANAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-10-28T10:22:40.374Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
             }
           ]
         }

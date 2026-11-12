@@ -1,10 +1,12 @@
 {
   "version": 2,
-  "dgSpecHash": "cYPQX1EIjRg=",
+  "dgSpecHash": "yy8zAJkNtIY=",
   "success": true,
-  "projectFilePath": "C:\\Users\\Reymund\\source\\repos\\HospitalPharmacyManagement\\HospitalPharmacyManagement.csproj",
+  "projectFilePath": "C:\\Users\\USER\\Desktop\\HospitalPharmacyManagement\\HospitalPharmacyManagement.csproj",
   "expectedPackageFiles": [
-    "C:\\Users\\Reymund\\.nuget\\packages\\csvhelper\\33.1.0\\csvhelper.33.1.0.nupkg.sha512"
+    "C:\\Users\\USER\\.nuget\\packages\\csvhelper\\33.1.0\\csvhelper.33.1.0.nupkg.sha512",
+    "C:\\Users\\USER\\.nuget\\packages\\spectre.console\\0.57.2\\spectre.console.0.57.2.nupkg.sha512",
+    "C:\\Users\\USER\\.nuget\\packages\\spectre.console.ansi\\0.57.2\\spectre.console.ansi.0.57.2.nupkg.sha512"
   ],
   "logs": []
 }

@@ -1098,7 +1098,8 @@ namespace HospitalPharmacyManagement
         {
             string item, unit , shelf;
             double quantity;
-            int exp, expMonth, expYear, expDay;
+            bool tempPrescription;
+            int exp, expMonth, expYear, expDay , req;
             DateOnly expiration;
             Console.ForegroundColor = ConsoleColor.Blue;
             Console.WriteLine("Enter name of the item");
@@ -1115,6 +1116,20 @@ namespace HospitalPharmacyManagement
             Console.ForegroundColor = ConsoleColor.Blue;
             Console.WriteLine("Enter shelf placement");
             shelf = Program.inputMandatoryText();
+
+            Console.ForegroundColor = ConsoleColor.Blue;
+            Console.WriteLine("Does the item require a prescription?\n[0]Yes\n[1]No");
+            req = Program.inputInt(0, 1, 2);
+
+            switch(req)
+            {
+                case 0:
+                    tempPrescription = true;
+                    break;
+                default:
+                    tempPrescription = false;
+                    break;
+            }
 
             Console.ForegroundColor = ConsoleColor.Blue;
             Console.WriteLine("Does the item contain an expiration date?\n[0]Yes\n[1]No");
@@ -1159,10 +1174,10 @@ namespace HospitalPharmacyManagement
                     }
                     
 
-                    Program.stocks.Add(new($"stk{Program.availableStockNumber}", item, quantity, unit, shelf, true, expiration));
+                    Program.stocks.Add(new($"stk{Program.availableStockNumber}", item, quantity, unit, shelf, true, expiration , tempPrescription));
                     break;
                 default:
-                    Program.stocks.Add(new($"stk{Program.availableStockNumber}", item, quantity, unit , shelf , false , DateOnly.FromDateTime(DateTime.Today)));
+                    Program.stocks.Add(new($"stk{Program.availableStockNumber}", item, quantity, unit , shelf , false , DateOnly.FromDateTime(DateTime.Today), tempPrescription));
                     break;
             }
 

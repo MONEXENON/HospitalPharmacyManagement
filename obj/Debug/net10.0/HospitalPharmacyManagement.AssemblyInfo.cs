@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("HospitalPharmacyManagement")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+406272228d99970455ec61ab87d622ee3e4b567e")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+8300fea0b372f32a8429cf5b64a7fb24a4c2502d")]
 [assembly: System.Reflection.AssemblyProductAttribute("HospitalPharmacyManagement")]
 [assembly: System.Reflection.AssemblyTitleAttribute("HospitalPharmacyManagement")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
