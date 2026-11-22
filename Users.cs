@@ -1,4 +1,5 @@
 using CsvHelper;
+using Spectre.Console;
 using System.Collections;
 using System.Globalization;
 
@@ -73,25 +74,31 @@ namespace HospitalPharmacyManagement
             return "Access denied";
         }
 
+        //revise input systems
         internal virtual void displayAllPendingRequests()
         {
             // for medical staff, only display the request that belongs to them
-
+            Table table = new Table().BorderColor(Color.HotPink).Title("[green]All Pending Requests[/]").AddColumns("[green]Request ID[/]", "[green]Username[/]", "[green]Name[/]", "[green]Stock ID[/]","[green]Item[/]","[green]Quantity[/]","[green]Unit[/]","[green]Room[/]","[green]Date (MM:DD:YYYY) and Time Requested[/]");
             if (Program.pendingRequests.Count == 0)
             {
                 Console.ForegroundColor = ConsoleColor.Red;
-                Console.WriteLine("There are no pending request to display");
+                Console.WriteLine("There are no pending request to display. Press any key to continue");
             }
             else
             {
-                Console.ForegroundColor = ConsoleColor.Green;
-                Console.WriteLine("All pending requests details\nRequest ID | Username | Name | Stock ID | Item | Quantity | Unit | Room | Date (MM:DD:YYYY) and Time Requested");
-                Console.ForegroundColor = ConsoleColor.Yellow;
-                for (int i = 0; i < Program.pendingRequests.Count; i++)
-                {
-                    Console.WriteLine($"{Program.pendingRequests[i].ReqId} | {Program.pendingRequests[i].Username} | {Program.pendingRequests[i].Name} | {Program.pendingRequests[i].StkId} | {Program.pendingRequests[i].ItemRequest} | {Program.pendingRequests[i].Quantity} | {Program.pendingRequests[i].QuantityUnit} | {Program.pendingRequests[i].Room} | {Program.pendingRequests[i].TimeRequested}");
-                }
+                AnsiConsole.Status()
+   .Start("[MediumTurquoise]Fetching pending requests, please wait[/]", ctx =>
+   {
+       for (int i = 0; i < Program.pendingRequests.Count; i++)
+       {
+           table.AddRow($"[yellow]{Program.pendingRequests[i].ReqId}[/]", $"[yellow]{Program.pendingRequests[i].Username}[/]", $"[yellow]{Program.pendingRequests[i].Name}[/]", $"[yellow]{Program.pendingRequests[i].StkId}[/]", $"[yellow]{Program.pendingRequests[i].ItemRequest}[/]", $"[yellow]{Program.pendingRequests[i].Quantity}[/]", $"[yellow]{Program.pendingRequests[i].QuantityUnit}[/]", $"[yellow]{Program.pendingRequests[i].Room}[/]", $"[yellow]{Program.pendingRequests[i].TimeRequested}[/]");
+       }
+   });
+                AnsiConsole.Write(table);
+                Console.ForegroundColor = ConsoleColor.Blue;
+                Console.WriteLine("Press any key to continue");
             }
+            Console.ReadKey();
         }
 
         internal virtual void searchPendingRequests()
@@ -105,198 +112,264 @@ namespace HospitalPharmacyManagement
             if (Program.pendingRequests.Count == 0)
             {
                 Console.ForegroundColor = ConsoleColor.Red;
-                Console.WriteLine("There are no pending request to display");
+                Console.WriteLine("There are no pending request to display. Press any key to continue");
             }
             else
             {
-                Console.ForegroundColor = ConsoleColor.Blue;
-                Console.WriteLine("Enter request ID");
-                while (true)
+                Program.customMessagePresent = true;
+                Program.customMessage = "Searching a pending request";
+                Console.ForegroundColor = ConsoleColor.Green;
+                Console.WriteLine("Searching a pending request\n");
+
+                tempReq = AnsiConsole.Prompt(new TextPrompt<string>("[blue]Enter request ID[/]:"));
+                
+                AnsiConsole.Status()
+.Start("[MediumTurquoise]Searching pending request, please wait[/]", ctx =>
+{
+    for (int i = 0; i < Program.pendingRequests.Count; i++)
                 {
-                    Console.ForegroundColor = ConsoleColor.White;
-                    Console.Write("->");
-                    tempReq = Console.ReadLine();
-                    for (int i = 0; i < Program.pendingRequests.Count; i++)
+                    if (Program.pendingRequests[i].verifyId(tempReq))
                     {
-                        if (Program.pendingRequests[i].verifyId(tempReq))
-                        {
-                            isExist = true;
-                            reqIndex = i;
-                            break;
-                        }
-
-                    }
-                    if (isExist)
-                    {
-                        Console.ForegroundColor = ConsoleColor.Green;
-                        Console.WriteLine("Pending request details\nRequest ID | Username | Name | Stock ID | Item | Quantity | Unit | Room | Date (MM:DD:YYYY) and Time Requested");
-                        Console.ForegroundColor = ConsoleColor.Yellow;
-                        Console.WriteLine($"{Program.pendingRequests[reqIndex].ReqId} | {Program.pendingRequests[reqIndex].Username} | {Program.pendingRequests[reqIndex].Name} | {Program.pendingRequests[reqIndex].StkId} | {Program.pendingRequests[reqIndex].ItemRequest} | {Program.pendingRequests[reqIndex].Quantity} | {Program.pendingRequests[reqIndex].QuantityUnit} | {Program.pendingRequests[reqIndex].Room} | {Program.pendingRequests[reqIndex].TimeRequested}");
-
+                        isExist = true;
+                        reqIndex = i;
                         break;
-
                     }
-                    else
-                    {
-                        Console.ForegroundColor = ConsoleColor.Red;
-                        Console.WriteLine("Request not found, try again");
-                    }
-
-
 
                 }
+
+            });
+                    if (isExist)
+                    {
+                    Program.clearScreen();
+                    Table table = new Table().AddColumns("[green]Request ID[/]", "[green]Username[/]", "[green]Name[/]", "[green]Stock ID[/]",
+                        $"[green]Item[/]",
+"[green]Quantity[/]",
+"[green]Unit[/]",
+"[green]Room[/]",
+"[green]Date(MM:DD:YYYY) and Time Requested[/]"
+                        ).BorderColor(Color.HotPink).Title("[green]Pending Request Details[/]");
+
+                    table.AddRow(
+$"[yellow]{Program.pendingRequests[reqIndex].ReqId}[/]",
+$"[yellow]{Program.pendingRequests[reqIndex].Username}[/]",
+$"[yellow]{Program.pendingRequests[reqIndex].Name}[/]",
+$"[yellow]{Program.pendingRequests[reqIndex].StkId}[/]",
+$"[yellow]{Program.pendingRequests[reqIndex].ItemRequest}[/]",
+$"[yellow]{Program.pendingRequests[reqIndex].Quantity}[/]",
+$"[yellow]{Program.pendingRequests[reqIndex].QuantityUnit}[/]",
+$"[yellow]{Program.pendingRequests[reqIndex].Room}[/]",
+$"[yellow]{Program.pendingRequests[reqIndex].TimeRequested}[/]"
+);
+                    AnsiConsole.Write(table);
+                    Console.ForegroundColor = ConsoleColor.Blue;
+                    Console.WriteLine("Press any key to continue");
+                }
+                    else
+                    {
+                    Program.clearScreen();
+                        Console.ForegroundColor = ConsoleColor.Red;
+                        Console.WriteLine("Request not found. Press any key to continue");
+                    }
+
+
+
+                
             }
+            Console.ReadKey();
         }
 
         internal virtual void displayAllFinishedRequests()
         {
             // for medical staff, only display the request that belongs to them
-            Program.loadFinishedRequests();
+            
+            bool isExist = false; //check if there is finished
 
-            if (Program.notifFinishedRequests.Count == 0 && Program.notifAbortedRequests.Count == 0 && Program.finishedRequests.Count == 0)
-            {
-                Console.ForegroundColor = ConsoleColor.Red;
-                Console.WriteLine("There are no finished request to display");
-            }
-            else
-            {
-                Console.ForegroundColor = ConsoleColor.Green;
-                Console.WriteLine("\nAll finished request\nRequest ID | Username | Name | Item | Stock ID | Quantity | Unit | Room | Date (MM:DD:YYYY) and Time Requested | Status | Pharmacists Name | Date (MM:DD:YYYY) and Time Completed");
+            int accpeted = 0;
+            int rejected = 0;
 
-                Console.ForegroundColor = ConsoleColor.Yellow;
+            
+
+            Table table = new Table().BorderColor(Color.HotPink).Title("[green]All Finished Requests[/]").AddColumns(
+"[green]Request ID[/]",
+"[green]Username[/]",
+"[green]Name[/]",
+"[green]Stock ID[/]",
+"[green]Item[/]",
+"[green]Quantity[/]",
+"[green]Unit[/]",
+"[green]Room[/]",
+"[green]Date (MM:DD:YYYY) and Time Requested[/]",
+"[green]Status[/]",
+"[green]Pharmacist Name[/]",
+"[green]Pharmacist Username[/]",
+"[green]Date (MM:DD:YYYY) and Time Completed[/]"
+);
+
+            int count = 0;
+            if (Program.notifFinishedRequests.Count != 0 && Program.notifAbortedRequests.Count != 0)
+            {
+                isExist = true;
+                
                 for (int i = 0; i < Program.notifFinishedRequests.Count; i++)
                 {
-                    Console.WriteLine($"{Program.notifFinishedRequests[i].ReqId} | {Program.notifFinishedRequests[i].Username} | " +
-                            $"{Program.notifFinishedRequests[i].Name} | {Program.notifFinishedRequests[i].StkId} | {Program.notifFinishedRequests[i].ItemRequest} " +
-                            $"| {Program.notifFinishedRequests[i].Quantity} | {Program.notifFinishedRequests[i].QuantityUnit} | {Program.notifFinishedRequests[i].Room} " +
-                            $"| {Program.notifFinishedRequests[i].TimeRequested} | {(Program.notifFinishedRequests[i].IsAccepted ? "Approved" : "Rejected")} | {Program.notifFinishedRequests[i].PharmaName} | " +
-                            $"{Program.notifFinishedRequests[i].TimeCompleted}");
-                }
-                for (int i = 0; i < Program.notifAbortedRequests.Count; i++)
-                {
-                    Console.WriteLine($"{Program.notifAbortedRequests[i].ReqId} | {Program.notifAbortedRequests[i].Username} | " +
-                            $"{Program.notifAbortedRequests[i].Name} | {Program.notifAbortedRequests[i].StkId} | {Program.notifAbortedRequests[i].ItemRequest} " +
-                            $"| {Program.notifAbortedRequests[i].Quantity} | {Program.notifAbortedRequests[i].QuantityUnit} | {Program.notifAbortedRequests[i].Room} " +
-                            $"| {Program.notifAbortedRequests[i].TimeRequested} | {(Program.notifAbortedRequests[i].IsAccepted ? "Approved" : "Rejected")} | {Program.notifAbortedRequests[i].PharmaName} | " +
-                            $"{Program.notifAbortedRequests[i].TimeCompleted}");
-                }
-                for (int i = 0; i < Program.finishedRequests.Count; i++)
-                {
-                    Console.WriteLine($"{Program.finishedRequests[i].ReqId} | {Program.finishedRequests[i].Username} | " +
-                             $"{Program.finishedRequests[i].Name} | {Program.finishedRequests[i].StkId} | {Program.finishedRequests[i].ItemRequest} " +
-                             $"| {Program.finishedRequests[i].Quantity} | {Program.finishedRequests[i].QuantityUnit} | {Program.finishedRequests[i].Room} " +
-                             $"| {Program.finishedRequests[i].TimeRequested} | {(Program.finishedRequests[i].IsAccepted ? "Approved" : "Rejected")} | {Program.finishedRequests[i].PharmaName} | " +
-                             $"{Program.finishedRequests[i].TimeCompleted}");
-                }
-            }
-
-            Program.finishedRequests.Clear();
-        }
-
-        internal virtual void searchFinishedRequests()
-        {
-            Program.loadFinishedRequests();
-            // for medical staff, only display the request that belongs to them
-
-            string tempReq;
-            bool isExist1 = false;
-            bool isExist2 = false;
-            bool isExist3 = false;
-            int reqIndex = 0;
-            if (Program.notifFinishedRequests.Count == 0 && Program.notifAbortedRequests.Count == 0 && Program.finishedRequests.Count == 0)
-            {
-                Console.ForegroundColor = ConsoleColor.Red;
-                Console.WriteLine("There are no finished request to display");
-            }
-            else
-            {
-                Console.ForegroundColor = ConsoleColor.Blue;
-                Console.WriteLine("Enter request ID");
-                while (true)
-                {
-                    Console.ForegroundColor = ConsoleColor.White;
-                    Console.Write("->");
-                    tempReq = Console.ReadLine();
-                    for (int i = 0; i < Program.notifFinishedRequests.Count; i++)
+                    table.AddRow(
+$"[yellow]{Program.notifFinishedRequests[i].ReqId}[/]",
+$"[yellow]{Program.notifFinishedRequests[i].Username}[/]",
+$"[yellow]{Program.notifFinishedRequests[i].Name}[/]",
+$"[yellow]{Program.notifFinishedRequests[i].StkId}[/]",
+$"[yellow]{Program.notifFinishedRequests[i].ItemRequest}[/]",
+$"[yellow]{Program.notifFinishedRequests[i].Quantity}[/]",
+$"[yellow]{Program.notifFinishedRequests[i].QuantityUnit}[/]",
+$"[yellow]{Program.notifFinishedRequests[i].Room}[/]",
+$"[yellow]{Program.notifFinishedRequests[i].TimeRequested}[/]",
+$"[yellow]{(Program.notifFinishedRequests[i].IsAccepted ? "Approved" : "Rejected")}[/]",
+$"[yellow]{Program.notifFinishedRequests[i].PharmaName}[/]",
+$"[yellow]{Program.notifFinishedRequests[i].PharmaUsername}[/]",
+$"[yellow]{Program.notifFinishedRequests[i].TimeCompleted}[/]"
+);
+                    if(Program.notifFinishedRequests[i].IsAccepted)
                     {
-                        if (Program.notifFinishedRequests[i].verifyId(tempReq))
-                        {
-                            isExist1 = true;
-                            reqIndex = i;
-                            break;
-                        }
-
-                    }
-                    for (int i = 0; i < Program.notifAbortedRequests.Count; i++)
-                    {
-                        if (Program.notifAbortedRequests[i].verifyId(tempReq))
-                        {
-                            isExist2 = true;
-                            reqIndex = i;
-                            break;
-                        }
-
-                    }
-                    for (int i = 0; i < Program.finishedRequests.Count; i++)
-                    {
-                        if (Program.finishedRequests[i].verifyId(tempReq))
-                        {
-                            isExist3 = true;
-                            reqIndex = i;
-                            break;
-                        }
-
-                    }
-                    if (isExist1)
-                    {
-                        Console.ForegroundColor = ConsoleColor.Green;
-                        Console.WriteLine("Finished request details\nRequest ID | Username | Name | Item | Stock ID | Quantity | Unit | Room | Date (MM:DD:YYYY) and Time Requested | Status | Pharmacists Name | Date (MM:DD:YYYY) and Time Completed");
-                        Console.ForegroundColor = ConsoleColor.Yellow;
-                        Console.WriteLine($"{Program.notifFinishedRequests[reqIndex].ReqId} | {Program.notifFinishedRequests[reqIndex].Username} | " +
-                                                    $"{Program.notifFinishedRequests[reqIndex].Name} | {Program.notifFinishedRequests[reqIndex].StkId} | {Program.notifFinishedRequests[reqIndex].ItemRequest} " +
-                                                    $"| {Program.notifFinishedRequests[reqIndex].Quantity} | {Program.notifFinishedRequests[reqIndex].QuantityUnit} | {Program.notifFinishedRequests[reqIndex].Room} " +
-                                                    $"| {Program.notifFinishedRequests[reqIndex].TimeRequested} | {(Program.notifFinishedRequests[reqIndex].IsAccepted ? "Approved" : "Rejected")} | {Program.notifFinishedRequests[reqIndex].PharmaName} | " +
-                                                    $"{Program.notifFinishedRequests[reqIndex].TimeCompleted}");
-                        break;
-
-                    }
-                    else if (isExist2)
-                    {
-                        Console.ForegroundColor = ConsoleColor.Green;
-                        Console.WriteLine("Finished request details\nRequest ID | Username | Name | Item | Stock ID | Quantity | Unit | Room | Date (MM:DD:YYYY) and Time Requested | Status | Pharmacists Name | Date (MM:DD:YYYY) and Time Completed");
-                        Console.ForegroundColor = ConsoleColor.Yellow;
-                        Console.WriteLine($"{Program.notifAbortedRequests[reqIndex].ReqId} | {Program.notifAbortedRequests[reqIndex].Username} | " +
-                                                    $"{Program.notifAbortedRequests[reqIndex].Name} | {Program.notifAbortedRequests[reqIndex].StkId} | {Program.notifAbortedRequests[reqIndex].ItemRequest} " +
-                                                    $"| {Program.notifAbortedRequests[reqIndex].Quantity} | {Program.notifAbortedRequests[reqIndex].QuantityUnit} | {Program.notifAbortedRequests[reqIndex].Room} " +
-                                                    $"| {Program.notifAbortedRequests[reqIndex].TimeRequested} | {(Program.notifAbortedRequests[reqIndex].IsAccepted ? "Approved" : "Rejected")} | {Program.notifAbortedRequests[reqIndex].PharmaName} | " +
-                                                    $"{Program.notifAbortedRequests[reqIndex].TimeCompleted}");
-                        break;
-
-                    }
-                    else if (isExist3)
-                    {
-                        Console.ForegroundColor = ConsoleColor.Green;
-                        Console.WriteLine("Finished request details\nRequest ID | Username | Name | Item | Stock ID | Quantity | Unit | Room | Date (MM:DD:YYYY) and Time Requested | Status | Pharmacists Name | Date (MM:DD:YYYY) and Time Completed");
-                        Console.ForegroundColor = ConsoleColor.Yellow;
-                        Console.WriteLine($"{Program.finishedRequests[reqIndex].ReqId} | {Program.finishedRequests[reqIndex].Username} | " +
-                                                    $"{Program.finishedRequests[reqIndex].Name} | {Program.finishedRequests[reqIndex].StkId} | {Program.finishedRequests[reqIndex].ItemRequest} " +
-                                                    $"| {Program.finishedRequests[reqIndex].Quantity} | {Program.finishedRequests[reqIndex].QuantityUnit} | {Program.finishedRequests[reqIndex].Room} " +
-                                                    $"| {Program.finishedRequests[reqIndex].TimeRequested} | {(Program.finishedRequests[reqIndex].IsAccepted ? "Approved" : "Rejected")} | {Program.finishedRequests[reqIndex].PharmaName} | " +
-                                                    $"{Program.finishedRequests[reqIndex].TimeCompleted}");
-                        break;
-
+                        accpeted++;
                     }
                     else
                     {
-                        Console.ForegroundColor = ConsoleColor.Red;
-                        Console.WriteLine("Request not found, try again");
+                        rejected++;
                     }
-
-
-
+                    count++;
+                    if (count % 10 == 0 && count != 0)
+                    {
+                        AnsiConsole.Write(table); 
+                        Console.ForegroundColor = ConsoleColor.Blue;
+                        Console.WriteLine("Press any key to continue");
+                        table.Rows.Clear();
+                        Console.ReadKey();
+                        Program.clearScreen();
+                    }
+                }
+                for (int i = 0; i < Program.notifAbortedRequests.Count; i++)
+                {
+                    table.AddRow(
+$"[yellow]{Program.notifAbortedRequests[i].ReqId}[/]",
+$"[yellow]{Program.notifAbortedRequests[i].Username}[/]",
+$"[yellow]{Program.notifAbortedRequests[i].Name}[/]",
+$"[yellow]{Program.notifAbortedRequests[i].StkId}[/]",
+$"[yellow]{Program.notifAbortedRequests[i].ItemRequest}[/]",
+$"[yellow]{Program.notifAbortedRequests[i].Quantity}[/]",
+$"[yellow]{Program.notifAbortedRequests[i].QuantityUnit}[/]",
+$"[yellow]{Program.notifAbortedRequests[i].Room}[/]",
+$"[yellow]{Program.notifAbortedRequests[i].TimeRequested}[/]",
+$"[yellow]{(Program.notifFinishedRequests[i].IsAccepted ? "Approved" : "Rejected")}[/]",
+$"[yellow]{Program.notifAbortedRequests[i].PharmaName}[/]",
+$"[yellow]{Program.notifAbortedRequests[i].PharmaUsername}[/]",
+$"[yellow]{Program.notifAbortedRequests[i].TimeCompleted}[/]"
+);
+                    if (Program.notifAbortedRequests[i].IsAccepted)
+                    {
+                        accpeted++;
+                    }
+                    else
+                    {
+                        rejected++;
+                    }
+                    count++;
+                    if (count % 10 == 0 && count != 0)
+                    {
+                        AnsiConsole.Write(table);
+                        Console.ForegroundColor = ConsoleColor.Blue;
+                        Console.WriteLine("Press any key to continue");
+                        table.Rows.Clear();
+                        Console.ReadKey();
+                        Program.clearScreen();
+                    }
                 }
             }
-            Program.finishedRequests.Clear();
+            using (var reader = new StreamReader(Program.finishedRequestsPath()))
+            using (var csv = new CsvReader(reader, CultureInfo.InvariantCulture))
+            {
+                csv.Read();
+                csv.ReadHeader();
+
+                while (csv.Read())
+                {
+                    isExist = true;
+                    string reqId = csv.GetField<string>("ReqId");
+                    string username = csv.GetField<string>("Username");
+                    string name = csv.GetField<string>("Name");
+                    string stkId = csv.GetField<string>("StkId");
+                    string itemRequest = csv.GetField<string>("ItemRequest");
+                    double quantity = csv.GetField<double>("Quantity");
+                    string quantityUnit = csv.GetField<string>("QuantityUnit");
+                    string room = csv.GetField<string>("Room");
+                    DateTime timeRequested = csv.GetField<DateTime>("TimeRequested");
+                    bool isAccepted = csv.GetField<bool>("IsAccepted");
+                    string pharmaUsername = csv.GetField<string>("PharmaUsername");
+                    string pharmaName = csv.GetField<string>("PharmaName");
+                    DateTime timeCompleted = csv.GetField<DateTime>("TimeCompleted");
+
+                    table.AddRow(
+$"[yellow]{reqId}[/]",
+$"[yellow]{username}[/]",
+$"[yellow]{name}[/]",
+$"[yellow]{stkId}[/]",
+$"[yellow]{itemRequest}[/]",
+$"[yellow]{quantity}[/]",
+$"[yellow]{quantityUnit}[/]",
+$"[yellow]{room}[/]",
+$"[yellow]{timeRequested}[/]",
+$"[yellow]{(isAccepted ? "Approved" : "Rejected")}[/]",
+$"[yellow]{pharmaUsername}[/]",
+$"[yellow]{pharmaName}[/]",
+$"[yellow]{timeCompleted}[/]"
+);
+                    if (isAccepted)
+                    {
+                        accpeted++;
+                    }
+                    else
+                    {
+                        rejected++;
+                    }
+                        count++;
+                    if (count % 10 == 0 && count != 0)
+                    {
+                        AnsiConsole.Write(table);
+                        Console.ForegroundColor = ConsoleColor.Blue;
+                        Console.WriteLine("Press any key to continue");
+                        table.Rows.Clear();
+                        Console.ReadKey();
+                        Program.clearScreen();
+                    }
+
+                }
+
+            }
+            if (table.Rows.Count != 0)
+            {
+                AnsiConsole.Write(table);
+            }
+            if(!isExist)
+            {
+                Console.ForegroundColor = ConsoleColor.Red;
+                Console.WriteLine("There are no finished request to display. Press any key to continue");
+            }
+            else
+            {
+                var chart = new BreakdownChart()
+                .ShowPercentage()
+                .AddItem("Accepted Requests", accpeted, Color.Green)
+                .AddItem("Rejected Requests", rejected, Color.Red);
+                AnsiConsole.Write(chart);
+                AnsiConsole.MarkupLine($"[yellow]Total:[/] [white]{accpeted + rejected}[/] [HotPink]|[/] [yellow]Accepted:[/] [white]{accpeted}[/] [HotPink]|[/] [yellow]Rejected:[/] [white]{rejected}[/]");
+                Console.ForegroundColor = ConsoleColor.Blue;
+                Console.WriteLine("Press any key to continue");
+            }
+
+
+            Console.ReadKey ();
+
+
+
+;
         }
 
         internal void displayAllStocks()
@@ -304,67 +377,131 @@ namespace HospitalPharmacyManagement
             if (Program.stocks.Count == 0)
             {
                 Console.ForegroundColor = ConsoleColor.Red;
-                Console.WriteLine("There are no stocks to display");
+                Console.WriteLine("There are no stocks to display. Press any key to continue");
             }
             else
             {
-                Console.ForegroundColor = ConsoleColor.Green;
-                Console.WriteLine("All stock details\nStock ID | Item | Quantity | Unit ");
-                Console.ForegroundColor = ConsoleColor.Yellow;
-                for (int i = 0; i < Program.stocks.Count; i++)
-                {
-                    Console.WriteLine($"{Program.stocks[i].StockId} | {Program.stocks[i].Item} | {Program.stocks[i].Quantity} | {Program.stocks[i].Unit}");
-                }
+                Table table = new Table().BorderColor(Color.HotPink)
+ .Title($"[green]All Items[/]").AddColumns("[green]Stock ID[/]", "[green]Item[/]", "[green]Quantity[/]", "[green]Unit[/]", "[green]Shelf[/]", "[green]Expiration (MM:DD:YYYY)[/]", "[green]Requires Prescription[/]");
+
+                AnsiConsole.Status()
+   .Start("[MediumTurquoise]Fetching stocks, please wait[/]", ctx =>
+   {
+       for (int i = 0; i < Program.stocks.Count; i++)
+       {
+           table.AddRow($"[yellow]{Program.stocks[i].StockId}[/]",
+$"[yellow]{Program.stocks[i].Item}[/]",
+$"[yellow]{Program.stocks[i].Quantity}[/]",
+$"[yellow]{Program.stocks[i].Unit}[/]",
+$"[yellow]{Program.stocks[i].Shelf}[/]",
+$"[yellow]{(Program.stocks[i].HasExpiration? Program.stocks[i].Expiration : "None")}[/]",
+$"[yellow]{Program.stocks[i].ReqPrescription}[/]"
+
+
+);
+       }
+    
+   });
+                AnsiConsole.Write(table);
+                Console.ForegroundColor = ConsoleColor.Blue;
+                Console.WriteLine("Press any key to continue");
             }
+            Console.ReadKey();
         }
 
         internal void searchItem()
         {
-            string tempItem;
+            Console.ForegroundColor= ConsoleColor.Green;
+            Console.WriteLine("Searching for an item\n");
+            string tempItem = "";
             bool isExist = false;
             int stockIndex = 0;
+            List<int> similarItemsIndex = new List<int> { };
+
             if (Program.stocks.Count == 0)
             {
                 Console.ForegroundColor = ConsoleColor.Red;
-                Console.WriteLine("There are no stocks to display");
+                Console.WriteLine("There are no stocks to display. Press any key to continue");
+
             }
             else
             {
-                Console.ForegroundColor = ConsoleColor.Blue;
-                Console.WriteLine("Enter stock ID");
-                while (true)
+                tempItem = AnsiConsole.Prompt(new TextPrompt<string>("[blue]Enter item name or stock ID:[/]"));
+                Table table = new Table();
+                table.BorderColor(Color.HotPink);
+                table.AddColumns("[green]Stock ID[/]", "[green]Item[/]", "[green]Quantity[/]", "[green]Unit[/]", "[green]Requires Prescription[/]");
+                AnsiConsole.Status()
+        .Start("[MediumTurquoise]Searching Items, please wait[/]", ctx =>
+        {
+            //by ID
+            for (int i = 0; i < Program.stocks.Count; i++)
+            {
+                if (Program.stocks[i].verifyId(tempItem))
                 {
-                    Console.ForegroundColor = ConsoleColor.White;
-                    Console.Write("->");
-                    tempItem = Console.ReadLine();
-                    for (int i = 0; i < Program.stocks.Count; i++)
-                    {
-                        if (Program.stocks[i].verifyId(tempItem))
-                        {
-                            isExist = true;
-                            stockIndex = i;
-                            break;
-                        }
-
-                    }
-                    if (isExist)
-                    {
-                        Console.ForegroundColor = ConsoleColor.Green;
-                        Console.WriteLine("Stock details\nStock ID | Item | Quantity | Unit ");
-                        Console.ForegroundColor = ConsoleColor.Yellow;
-                        Console.WriteLine($"{Program.stocks[stockIndex].StockId} | {Program.stocks[stockIndex].Item} | {Program.stocks[stockIndex].Quantity} | {Program.stocks[stockIndex].Unit}");
-                        break;
-
-                    }
-                    else
-                    {
-                        Console.ForegroundColor = ConsoleColor.Red;
-                        Console.WriteLine("Item not found, try again");
-                    }
-
+                    isExist = true;
+                    stockIndex = i;
+                    break;
                 }
 
             }
+            if (isExist)
+            {
+
+                table.Title("[green]Item with exact stock ID[/]");
+                table.AddRow($"[yellow]{Program.stocks[stockIndex].StockId}[/]", $"[yellow]{Program.stocks[stockIndex].Item}[/]", $"[yellow]{Program.stocks[stockIndex].Quantity}[/]", $"[yellow]{Program.stocks[stockIndex].Unit}[/]", $"[yellow]{(Program.stocks[stockIndex].ReqPrescription ? "Yes" : "No")}[/]");
+
+            }
+
+            if (!isExist)
+            {
+                //by similarity
+                for (int i = 0; i < Program.stocks.Count; i++)
+                {
+                    if (i == stockIndex)
+                    {
+                        continue;
+                    }
+                    if (Program.stocks[i].Item.Contains(tempItem, StringComparison.OrdinalIgnoreCase))
+                    {
+                        similarItemsIndex.Add(i);
+                    }
+
+
+                }
+            }
+            if (similarItemsIndex.Count != 0)
+            {
+                table.Title("[green]Similar items[/]");
+                foreach (int index in similarItemsIndex)
+                {
+                    table.AddRow($"[yellow]{Program.stocks[index].StockId}[/]", $"[yellow]{Program.stocks[index].Item}[/]", $"[yellow]{Program.stocks[index].Quantity}[/]", $"[yellow]{Program.stocks[index].Unit}[/]", $"[yellow]{(Program.stocks[index].ReqPrescription ? "Yes" : "No")}[/]");
+
+
+                }
+            }
+        });
+
+                //Item not found
+                if (similarItemsIndex.Count == 0 && !isExist)
+                {
+                    Console.ForegroundColor = ConsoleColor.Red;
+                    Console.WriteLine("Item not found. Press any key to continue");
+                }
+                else
+                {
+                    AnsiConsole.Write(table);
+                    AnsiConsole.MarkupLine("[blue]Press any key to continue[/]");
+                }
+
+
+            }
+
+            Console.ReadKey();
+
+
+
+
+
         }
 
 
@@ -388,17 +525,18 @@ namespace HospitalPharmacyManagement
             if (Program.stocks.Count == 0)
             {
                 Console.ForegroundColor = ConsoleColor.Red;
-                Console.WriteLine("There are no stocks available");
+                Console.WriteLine("There are no stocks available. Press any key to continue");
             }
             else
             {
-                Console.ForegroundColor = ConsoleColor.Blue;
-                Console.WriteLine("Enter stock ID");
-                while (true)
-                {
-                    Console.ForegroundColor = ConsoleColor.White;
-                    Console.Write("->");
-                    tempReq = Console.ReadLine();
+                Program.customMessagePresent = true;
+                Program.customMessage = "Sending a request";
+                Console.ForegroundColor = ConsoleColor.Green;
+                Console.WriteLine("Sending a request\n");
+
+                tempReq = AnsiConsole.Prompt(new TextPrompt<string>("[blue]Enter stock ID:[/]"));
+
+                
                     for (int i = 0; i < Program.stocks.Count; i++)
                     {
                         if (Program.stocks[i].verifyId(tempReq))
@@ -411,38 +549,84 @@ namespace HospitalPharmacyManagement
                     }
                     if (isExist)
                     {
-                        Console.ForegroundColor = ConsoleColor.Blue;
-                        Console.WriteLine("Enter item quantity");
-                        tempQuantity = Program.inputDouble(0, 0, 0);
-
-                        Console.ForegroundColor = ConsoleColor.Blue;
-                        Console.WriteLine("Enter room");
-                        tempRoom = Program.inputMandatoryText();
-
-                        Program.pendingRequests.Add(new Request($"req{Program.availableRequestNumber}", this.username, this.name, tempReq, Program.stocks[itemIndex].Item, tempQuantity, Program.stocks[itemIndex].Unit, tempRoom));
-                        Program.availableRequestNumber++;
-                        Program.updateAvailableNumbers();
-
-                        Program.updateRequests();
-                        Console.ForegroundColor = ConsoleColor.Green;
-                        Console.WriteLine("Request made\nRequest ID | Username | Name | Stock ID |Item | Quantity | Unit | Room");
-                        Console.ForegroundColor = ConsoleColor.Yellow;
-                        Console.WriteLine($"req{(Program.availableRequestNumber - 1)} | {this.username} | {this.name} | {tempReq} | {Program.stocks[itemIndex].Item} | {tempQuantity} | {Program.stocks[itemIndex].Unit} | {tempRoom}");
+                    Program.clearScreen();
 
 
-                        break;
-
-                    }
-                    else
+                    bool failOnce = false;
+                    while (true)
                     {
-                        Console.ForegroundColor = ConsoleColor.Red;
-                        Console.WriteLine("Item not found, try again");
+                        if (failOnce)
+                        {
+                            AnsiConsole.MarkupLine($"[red]Invalid value, try again[/]");
+                        }
+                        else { Console.WriteLine(); }
+                        Console.ForegroundColor = ConsoleColor.Blue;
+                        Console.Write("Enter item quantity:");
+                        tempQuantity = Program.inputDouble(0, 0, 0);
+                        Program.clearScreen();
+                        if (tempQuantity == -1)
+                        {
+                            failOnce = true;
+                        }
+                        else
+                        {
+                            break;
+                        }
                     }
+
+                    tempRoom = AnsiConsole.Prompt(new TextPrompt<string>("[blue]Enter room:[/]"));
+                    Program.clearScreen();
+
+
+                    AnsiConsole.Status()
+.Start("[MediumTurquoise]Creating request in memory, please wait[/]", ctx =>
+{
+    Program.pendingRequests.Add(new Request($"req{Program.availableRequestNumber}", this.username, this.name, tempReq, Program.stocks[itemIndex].Item, tempQuantity, Program.stocks[itemIndex].Unit, tempRoom));
+                        Program.availableRequestNumber++;
+    
+}); AnsiConsole.MarkupLine($"[MediumSpringGreen]Request Made[/]");
+
+                    Program.updateAvailableNumbers();
+                        Program.updateRequests();
+                    Program.clearScreen();
+
+
+                    Table table = new Table();
+                    table.AddColumns("[green]Request ID[/]", "[green]Username[/]", "[green]Name[/]",
+                        "[green]Stock ID[/]", "[green]Item[/]", "[green]Quantity[/]", "[green]Unit[/]", "[green]Room[/]"
+                        ).BorderColor(Color.HotPink).Title("[green]Request Details[/]").AddRow(
+$"[yellow]req{(Program.availableRequestNumber - 1)}[/]",
+$"[yellow]{this.username}[/]",
+$"[yellow]{this.name}[/]",
+$"[yellow]{tempReq}[/]",
+$"[yellow]{Program.stocks[itemIndex].Item}[/]",
+$"[yellow]{tempQuantity}[/]",
+$"[yellow]{Program.stocks[itemIndex].Unit}[/]",
+$"[yellow]{tempRoom}[/]"
+);
+
+
+                    Console.ForegroundColor = ConsoleColor.Green;
+                    Console.WriteLine("Request Made");
+                    AnsiConsole.Write(table);
+                    AnsiConsole.MarkupLine("[blue]Press any key to continue[/]");
+                    Console.ReadKey();
 
 
 
                 }
+                    else
+                    {
+                    Program.clearScreen();
+                        Console.ForegroundColor = ConsoleColor.Red;
+                        Console.WriteLine("Item not found. Press any key to continue");
+                    }
+
+
+
+                
             }
+            Console.ReadKey();
         }
 
         internal void notifFinishedAbortedRequest()
@@ -460,7 +644,7 @@ namespace HospitalPharmacyManagement
             if (isExist1)
             {
                 Console.ForegroundColor = ConsoleColor.Green;
-                Console.WriteLine("\nRecently finished request\nRequest ID | Username | Name | Item | Stock ID | Quantity | Unit | Room | Date (MM:DD:YYYY) and Time Requested | Status | Pharmacists Name | Date (MM:DD:YYYY) and Time Completed");
+                Console.WriteLine("\nRecently finished request\nRequest ID | Username | Name | Item | Stock ID | Quantity | Unit | Room | Date (MM:DD:YYYY) and Time Requested | Status | Pharmacist Name | Date (MM:DD:YYYY) and Time Completed");
                 Console.ForegroundColor = ConsoleColor.Yellow;
                 for (int i = 0; i < Program.notifFinishedRequests.Count; i++)
                 {
@@ -493,7 +677,7 @@ namespace HospitalPharmacyManagement
             if (isExist2)
             {
                 Console.ForegroundColor = ConsoleColor.Red;
-                Console.WriteLine("\nRecently aborted request\nRequest ID | Username | Name | Item | Stock ID | Quantity | Unit | Room | Date (MM:DD:YYYY) and Time Requested | Status | Pharmacists Name | Date (MM:DD:YYYY) and Time Completed");
+                Console.WriteLine("\nRecently aborted request\nRequest ID | Username | Name | Item | Stock ID | Quantity | Unit | Room | Date (MM:DD:YYYY) and Time Requested | Status | Pharmacist Name | Date (MM:DD:YYYY) and Time Completed");
                 Console.ForegroundColor = ConsoleColor.Yellow;
                 for (int i = 0; i < Program.notifAbortedRequests.Count; i++)
                 {
@@ -516,6 +700,7 @@ namespace HospitalPharmacyManagement
             if (isExist1 || isExist2)
             {
                 Program.updateRequests();
+                Program.updateFinishedRequests();
             }
         }
 
@@ -541,51 +726,75 @@ namespace HospitalPharmacyManagement
             if (!isExist1)
             {
                 Console.ForegroundColor = ConsoleColor.Red;
-                Console.WriteLine("There are no pending request to display");
+                Console.WriteLine("There are no pending request to display. Press any key to continue");
             }
             else
             {
-                Console.ForegroundColor = ConsoleColor.Blue;
-                Console.WriteLine("Enter request ID");
-                while (true)
-                {
-                    Console.ForegroundColor = ConsoleColor.White;
-                    Console.Write("->");
-                    tempReq = Console.ReadLine();
-                    for (int i = 0; i < Program.pendingRequests.Count; i++)
-                    {
-                        if (Program.pendingRequests[i].verifyId(tempReq))
-                        {
-                            if (Program.pendingRequests[i].verifyUser(this.username))
-                            {
-                                isExist = true;
-                                reqIndex = i;
-                                break;
-                            }
 
-                        }
+                Program.customMessagePresent = true;
+                Program.customMessage = "Searching a pending request";
+                Console.ForegroundColor = ConsoleColor.Green;
+                Console.WriteLine("Searching a pending request\n");
 
-                    }
+                tempReq = AnsiConsole.Prompt(new TextPrompt<string>("[blue]Enter request ID[/]:"));
+                AnsiConsole.Status()
+.Start("[MediumTurquoise]Searching pending request, please wait[/]", ctx =>
+{
+    for (int i = 0; i < Program.pendingRequests.Count; i++)
+    {
+        if (Program.pendingRequests[i].verifyId(tempReq))
+        {
+            if (Program.pendingRequests[i].verifyUser(this.username))
+            {
+                isExist = true;
+                reqIndex = i;
+                break;
+            }
+
+        }
+
+    }
+});
                     if (isExist)
                     {
-                        Console.ForegroundColor = ConsoleColor.Green;
-                        Console.WriteLine("Pending request details\nRequest ID | Username | Name | Stock ID | Item | Quantity | Unit | Room | Date (MM:DD:YYYY) and Time Requested");
-                        Console.ForegroundColor = ConsoleColor.Yellow;
-                        Console.WriteLine($"{Program.pendingRequests[reqIndex].ReqId} | {Program.pendingRequests[reqIndex].Username} | {Program.pendingRequests[reqIndex].Name} | {Program.pendingRequests[reqIndex].StkId} | {Program.pendingRequests[reqIndex].ItemRequest} | {Program.pendingRequests[reqIndex].Quantity} | {Program.pendingRequests[reqIndex].QuantityUnit} | {Program.pendingRequests[reqIndex].Room} | {Program.pendingRequests[reqIndex].TimeRequested}");
+                    Program.clearScreen();
+                    Table table = new Table().AddColumns("[green]Request ID[/]", "[green]Username[/]", "[green]Name[/]", "[green]Stock ID[/]",
+                        $"[green]Item[/]",
+"[green]Quantity[/]",
+"[green]Unit[/]",
+"[green]Room[/]",
+"[green]Date(MM:DD:YYYY) and Time Requested[/]"
+                        ).BorderColor(Color.HotPink).Title("[green]Pending Request Details[/]");
 
-                        break;
-
-                    }
-                    else
-                    {
-                        Console.ForegroundColor = ConsoleColor.Red;
-                        Console.WriteLine("Request not found, try again");
-                    }
-
+                    table.AddRow(
+$"[yellow]{Program.pendingRequests[reqIndex].ReqId}[/]",
+$"[yellow]{Program.pendingRequests[reqIndex].Username}[/]",
+$"[yellow]{Program.pendingRequests[reqIndex].Name}[/]",
+$"[yellow]{Program.pendingRequests[reqIndex].StkId}[/]",
+$"[yellow]{Program.pendingRequests[reqIndex].ItemRequest}[/]",
+$"[yellow]{Program.pendingRequests[reqIndex].Quantity}[/]",
+$"[yellow]{Program.pendingRequests[reqIndex].QuantityUnit}[/]",
+$"[yellow]{Program.pendingRequests[reqIndex].Room}[/]",
+$"[yellow]{Program.pendingRequests[reqIndex].TimeRequested}[/]"
+);
+                    AnsiConsole.Write(table);
+                    Console.ForegroundColor = ConsoleColor.Blue;
+                    Console.WriteLine("Press any key to continue");
 
 
                 }
+                    else
+                    {
+                    Program.clearScreen();
+                    Console.ForegroundColor = ConsoleColor.Red;
+                    Console.WriteLine("Request not found. Press any key to continue");
+                }
+
+
+
+                
             }
+            Console.ReadKey();
         }
 
         internal override void displayAllPendingRequests()
@@ -604,141 +813,142 @@ namespace HospitalPharmacyManagement
             if (!isExist)
             {
                 Console.ForegroundColor = ConsoleColor.Red;
-                Console.WriteLine("There are no pending request to display");
+                Console.WriteLine("There are no pending request to display. Press any key to continue");
             }
             else
             {
-                Console.ForegroundColor = ConsoleColor.Green;
-                Console.WriteLine("All pending requests details\nRequest ID | Username | Name | Item | Stock ID | Quantity | Unit | Room | Date (MM:DD:YYYY) and Time Requested");
-                Console.ForegroundColor = ConsoleColor.Yellow;
-                for (int i = 0; i < Program.pendingRequests.Count; i++)
-                {
-                    if (Program.pendingRequests[i].verifyUser(this.Username))
-                    {
-                        Console.WriteLine($"{Program.pendingRequests[i].ReqId} | {Program.pendingRequests[i].Username} | {Program.pendingRequests[i].Name} | {Program.pendingRequests[i].StkId} | {Program.pendingRequests[i].ItemRequest} | {Program.pendingRequests[i].Quantity} | {Program.pendingRequests[i].QuantityUnit} | {Program.pendingRequests[i].Room} | {Program.pendingRequests[i].TimeRequested}");
-                    }
-                }
+                Table table = new Table().BorderColor(Color.HotPink).Title($"[green]All Pending Requests of {this.username}[/]").AddColumns("[green]Request ID[/]", "[green]Username[/]", "[green]Name[/]", "[green]Stock ID[/]", "[green]Item[/]", "[green]Quantity[/]", "[green]Unit[/]", "[green]Room[/]", "[green]Date (MM:DD:YYYY) and Time Requested[/]");
 
-            }
+                AnsiConsole.Status()
+   .Start("[MediumTurquoise]Fetching pending requests, please wait[/]", ctx =>
+   {
+       for (int i = 0; i < Program.pendingRequests.Count; i++)
+       {
+           if (Program.pendingRequests[i].verifyUser(this.Username))
+           {
+               table.AddRow($"[yellow]{Program.pendingRequests[i].ReqId}[/]", $"[yellow]{Program.pendingRequests[i].Username}[/]", $"[yellow]{Program.pendingRequests[i].Name}[/]", $"[yellow]{Program.pendingRequests[i].StkId}[/]", $"[yellow]{Program.pendingRequests[i].ItemRequest}[/]", $"[yellow]{Program.pendingRequests[i].Quantity}[/]", $"[yellow]{Program.pendingRequests[i].QuantityUnit}[/]", $"[yellow]{Program.pendingRequests[i].Room}[/]", $"[yellow]{Program.pendingRequests[i].TimeRequested}[/]");
 
-
-        }
-
-        internal override void searchFinishedRequests()
-        {
-            Program.loadFinishedRequests();
-
-            // for medical staff, only display the request that belongs to them
-
-            string tempReq;
-            bool isExist1 = false;
-            bool isExist = false;
-            int reqIndex = 0;
-            for (int i = 0; i < Program.finishedRequests.Count; i++)
-            {
-                if (Program.finishedRequests[i].verifyUser(this.username))
-                {
-                    isExist1 = true;
-                    break;
-
-
-                }
-            }
-            if (!isExist1)
-            {
-                Console.ForegroundColor = ConsoleColor.Red;
-                Console.WriteLine("There are no finished request to display");
-            }
-            else
-            {
+           }
+       }
+   });
+                AnsiConsole.Write(table);
                 Console.ForegroundColor = ConsoleColor.Blue;
-                Console.WriteLine("Enter request ID");
-                while (true)
-                {
-                    Console.ForegroundColor = ConsoleColor.White;
-                    Console.Write("->");
-                    tempReq = Console.ReadLine();
-                    for (int i = 0; i < Program.finishedRequests.Count; i++)
-                    {
-                        if (Program.finishedRequests[i].verifyId(tempReq))
-                        {
-                            if (Program.finishedRequests[i].verifyUser(this.username))
-                            {
-                                isExist = true;
-                                reqIndex = i;
-                                break;
-                            }
+                Console.WriteLine("Press any key to continue");
 
-                        }
-
-                    }
-                    if (isExist)
-                    {
-                        Console.ForegroundColor = ConsoleColor.Green;
-                        Console.WriteLine("Finished request details\nRequest ID | Username | Name | Item | Stock ID | Quantity | Unit | Room | Date (MM:DD:YYYY) and Time Requested | Status | Pharmacists Name | Date (MM:DD:YYYY) and Time Completed");
-                        Console.ForegroundColor = ConsoleColor.Yellow;
-                        Console.WriteLine($"{Program.finishedRequests[reqIndex].ReqId} | {Program.finishedRequests[reqIndex].Username} | " +
-                                                                            $"{Program.finishedRequests[reqIndex].Name} | {Program.finishedRequests[reqIndex].StkId} | {Program.finishedRequests[reqIndex].ItemRequest} " +
-                                                                            $"| {Program.finishedRequests[reqIndex].Quantity} | {Program.finishedRequests[reqIndex].QuantityUnit} | {Program.finishedRequests[reqIndex].Room} " +
-                                                                            $"| {Program.finishedRequests[reqIndex].TimeRequested} | {(Program.finishedRequests[reqIndex].IsAccepted ? "Approved" : "Rejected")} | {Program.finishedRequests[reqIndex].PharmaName} | " +
-                                                                            $"{Program.finishedRequests[reqIndex].TimeCompleted}");
-                        break;
-
-                    }
-                    else
-                    {
-                        Console.ForegroundColor = ConsoleColor.Red;
-                        Console.WriteLine("Request not found, try again");
-                    }
-
-
-
-                }
             }
+            Console.ReadKey();
 
-            Program.finishedRequests.Clear();
         }
 
         internal override void displayAllFinishedRequests()
         {
-            Program.loadFinishedRequests();
-        
             // for medical staff, only display the request that belongs to them
             bool isExist = false;
+            Table table = new Table().BorderColor(Color.HotPink).Title("[green]All Finished Requests[/]").AddColumns(
+"[green]Request ID[/]",
+"[green]Username[/]",
+"[green]Name[/]",
+"[green]Stock ID[/]",
+"[green]Item[/]",
+"[green]Quantity[/]",
+"[green]Unit[/]",
+"[green]Room[/]",
+"[green]Date (MM:DD:YYYY) and Time Requested[/]",
+"[green]Status[/]",
+"[green]Pharmacist Name[/]",
+"[green]Pharmacist Username[/]",
+"[green]Date (MM:DD:YYYY) and Time Completed[/]"
+);
+            int count = 0;
+            int accpeted = 0;
+            int rejected = 0;
 
-            for (int i = 0; i < Program.finishedRequests.Count; i++)
+            using (var reader = new StreamReader(Program.finishedRequestsPath()))
+            using (var csv = new CsvReader(reader, CultureInfo.InvariantCulture))
             {
-                if (Program.finishedRequests[i].verifyUser(this.username))
+                csv.Read();
+                csv.ReadHeader();
+
+                while (csv.Read())
                 {
-                    isExist = true;
-                    break;
+                    string reqId = csv.GetField<string>("ReqId");
+                    string username = csv.GetField<string>("Username");
+                    string name = csv.GetField<string>("Name");
+                    string stkId = csv.GetField<string>("StkId");
+                    string itemRequest = csv.GetField<string>("ItemRequest");
+                    double quantity = csv.GetField<double>("Quantity");
+                    string quantityUnit = csv.GetField<string>("QuantityUnit");
+                    string room = csv.GetField<string>("Room");
+                    DateTime timeRequested = csv.GetField<DateTime>("TimeRequested");
+                    bool isAccepted = csv.GetField<bool>("IsAccepted");
+                    string pharmaUsername = csv.GetField<string>("PharmaUsername");
+                    string pharmaName = csv.GetField<string>("PharmaName");
+                    DateTime timeCompleted = csv.GetField<DateTime>("TimeCompleted");
+
+                    if(string.Equals(username, this.username, StringComparison.Ordinal))
+                    {
+                        isExist = true;
+                        table.AddRow(
+$"[yellow]{reqId}[/]",
+$"[yellow]{username}[/]",
+$"[yellow]{name}[/]",
+$"[yellow]{stkId}[/]",
+$"[yellow]{itemRequest}[/]",
+$"[yellow]{quantity}[/]",
+$"[yellow]{quantityUnit}[/]",
+$"[yellow]{room}[/]",
+$"[yellow]{timeRequested}[/]",
+$"[yellow]{(isAccepted ? "Approved" : "Rejected")}[/]",
+$"[yellow]{pharmaUsername}[/]",
+$"[yellow]{pharmaName}[/]",
+$"[yellow]{timeCompleted}[/]"
+);
+                        if (isAccepted)
+                        {
+                            accpeted++;
+                        }
+                        else
+                        {
+                            rejected++;
+                        }
+                        count++;
+                    }
+                    if (count % 10 == 0 && count != 0)
+                    {
+                        AnsiConsole.Write(table);
+                        Console.ForegroundColor = ConsoleColor.Blue;
+                        Console.WriteLine("Press any key to continue");
+                        table.Rows.Clear();
+                        Console.ReadKey();
+                        Program.clearScreen();
+                    }
+
                 }
+
+            }
+
+            if (table.Rows.Count != 0)
+            {
+                AnsiConsole.Write(table);
             }
             if (!isExist)
             {
                 Console.ForegroundColor = ConsoleColor.Red;
-                Console.WriteLine("There are no finished request to display");
+                Console.WriteLine("There are no finished request to display. Press any key to continue");
             }
             else
             {
-                Console.ForegroundColor = ConsoleColor.Green;
-                Console.WriteLine("Finished requests\nRequest ID | Username | Name | Item | Stock ID | Quantity | Unit | Room | Date (MM:DD:YYYY) and Time Requested | Status | Pharmacists Name | Date (MM:DD:YYYY) and Time Completed");
-                Console.ForegroundColor = ConsoleColor.Yellow;
-                for (int i = 0; i < Program.finishedRequests.Count; i++)
-                {
-                    if (Program.finishedRequests[i].verifyUser(this.Username))
-                    {
-                        Console.WriteLine($"{Program.finishedRequests[i].ReqId} | {Program.finishedRequests[i].Username} | " +
-                                                    $"{Program.finishedRequests[i].Name} | {Program.finishedRequests[i].StkId} | {Program.finishedRequests[i].ItemRequest} " +
-                                                    $"| {Program.finishedRequests[i].Quantity} | {Program.finishedRequests[i].QuantityUnit} | {Program.finishedRequests[i].Room} " +
-                                                    $"| {Program.finishedRequests[i].TimeRequested} | {(Program.finishedRequests[i].IsAccepted ? "Approved" : "Rejected")} | {Program.finishedRequests[i].PharmaName} | " +
-                                                    $"{Program.finishedRequests[i].TimeCompleted}");
-                    }
-                }
-
+                var chart = new BreakdownChart()
+                .ShowPercentage()
+                .AddItem("Accepted Requests", accpeted, Color.Green)
+                .AddItem("Rejected Requests", rejected, Color.Red);
+                AnsiConsole.Write(chart);
+                AnsiConsole.MarkupLine($"[yellow]Total:[/] [white]{accpeted + rejected}[/] [HotPink]|[/] [yellow]Accepted:[/] [white]{accpeted}[/] [HotPink]|[/] [yellow]Rejected:[/] [white]{rejected}[/]");
+                Console.ForegroundColor = ConsoleColor.Blue;
+                Console.WriteLine("Press any key to continue");
             }
 
-            Program.finishedRequests.Clear();
+            Console.ReadKey();
         }
 
         internal void cancelRequest()
@@ -750,6 +960,12 @@ namespace HospitalPharmacyManagement
             bool isExist1 = false;
             bool isExist = false;
             int reqIndex = 0;
+
+            Console.ForegroundColor = ConsoleColor.Green;
+            Console.WriteLine("Cancel a Request\n");
+            Program.customMessagePresent = true;
+            Program.customMessage = "Cancel a Request";
+
             for (int i = 0; i < Program.pendingRequests.Count; i++)
             {
                 if (Program.pendingRequests[i].verifyUser(this.username))
@@ -763,17 +979,15 @@ namespace HospitalPharmacyManagement
             if (!isExist1)
             {
                 Console.ForegroundColor = ConsoleColor.Red;
-                Console.WriteLine("There are no pending request to cancel");
+                Console.WriteLine("There are no pending request to cancel. Press any key to continue");
             }
             else
             {
-                Console.ForegroundColor = ConsoleColor.Blue;
-                Console.WriteLine("Enter request ID");
-                while (true)
-                {
-                    Console.ForegroundColor = ConsoleColor.White;
-                    Console.Write("->");
-                    tempReq = Console.ReadLine();
+                tempReq = AnsiConsole.Prompt(new TextPrompt<string>("[blue]Enter request ID:[/]"));
+
+                
+                    Program.clearScreen();
+
                     for (int i = 0; i < Program.pendingRequests.Count; i++)
                     {
                         if (Program.pendingRequests[i].verifyId(tempReq))
@@ -790,26 +1004,34 @@ namespace HospitalPharmacyManagement
                     }
                     if (isExist)
                     {
-
-                        Program.pendingRequests[reqIndex].completeRequest(false, "Cancelled", "Medical Staff");
+                    AnsiConsole.Status()
+.Start("[MediumTurquoise]Removing request in memory, please wait[/]", ctx =>
+{
+    Program.pendingRequests[reqIndex].completeRequest(false, "Cancelled", "Medical Staff");
                         Program.finishedRequests.Add(Program.pendingRequests[reqIndex]);
                         Program.pendingRequests.RemoveAt(reqIndex);
-                        Program.updateRequests();
+});
+
+                    AnsiConsole.MarkupLine($"[MediumSpringGreen]Request removed[/]");
+                    Program.updateRequests();
+                        Program.updateFinishedRequests();
+                    Program.clearScreen();
                         Console.ForegroundColor = ConsoleColor.Green;
-                        Console.WriteLine("Request cancelled");
-                        break;
+                        Console.WriteLine("Request cancelled. Press any key to continue");
+                        
 
                     }
                     else
                     {
                         Console.ForegroundColor = ConsoleColor.Red;
-                        Console.WriteLine("Request not found, try again");
+                        Console.WriteLine("Request not found. Press any key to continue");
                     }
 
 
 
-                }
+                
             }
+            Console.ReadKey();
         }
 
     }
@@ -832,21 +1054,21 @@ namespace HospitalPharmacyManagement
             bool isExist = false;
             int reqIndex = 0;
             int stkIndex = 0;
-            int action;
             if (Program.pendingRequests.Count == 0)
             {
                 Console.ForegroundColor = ConsoleColor.Red;
-                Console.WriteLine("There are no pending request to approve");
+                Console.WriteLine("There are no pending request to approve. Press any key to continue");
             }
             else
             {
-                Console.ForegroundColor = ConsoleColor.Blue;
-                Console.WriteLine("Enter request ID");
-                while (true)
-                {
-                    Console.ForegroundColor = ConsoleColor.White;
-                    Console.Write("->");
-                    tempReq = Console.ReadLine();
+                Program.customMessagePresent = true;
+                Program.customMessage = "Finishing a Request";
+                Console.ForegroundColor = ConsoleColor.Green;
+                Console.WriteLine("Finishing a Request\n");
+
+                tempReq = AnsiConsole.Prompt(new TextPrompt<string>("[blue]Enter request ID[/]:"));
+
+                
                     for (int i = 0; i < Program.pendingRequests.Count; i++)
                     {
                         if (Program.pendingRequests[i].verifyId(tempReq))
@@ -868,57 +1090,86 @@ namespace HospitalPharmacyManagement
                             }
 
                         }
-                        Console.ForegroundColor = ConsoleColor.Blue;
-                        Console.WriteLine("Select approval\n[0]Approve\n[1]Reject");
-                        action = Program.inputInt(0, 1, 2);
+
+                    Program.customMessage = $"Finishing request [{Program.pendingRequests[reqIndex].ReqId}]";
+                    Program.clearScreen();
+
+                    var prompt = AnsiConsole.Prompt(
+new SelectionPrompt<(string Label, int Key)>()
+.Title("[blue]Select approval[/]")
+.UseConverter(choice => choice.Label)
+.AddChoices(
+    ("Approve", 0),
+    ("Reject", 1)
+)
+);
+                    var (label, action) = prompt;
                         switch (action)
                         {
                             case 0:
                                 if (Program.pendingRequests[reqIndex].Quantity <= Program.stocks[stkIndex].Quantity)
                                 {
-                                    Program.stocks[stkIndex].modifyQuantity(-(Program.pendingRequests[reqIndex].Quantity));
+                                AnsiConsole.Status()
+               .Start("[MediumTurquoise]Updating request in memory, please wait[/]", ctx =>
+               {
+
+                   Program.stocks[stkIndex].modifyQuantity(-(Program.pendingRequests[reqIndex].Quantity));
                                     Program.pendingRequests[reqIndex].completeRequest(true, this.username, this.name);
                                     Program.notifFinishedRequests.Add(Program.pendingRequests[reqIndex]);
                                     Program.pendingRequests.RemoveAt(reqIndex);
-                                    Program.updateRequests();
-                                    Program.updateInventory();
+               });
+                                AnsiConsole.MarkupLine("[MediumSpringGreen]Request updated[/]");
+
+
+                                Program.updateRequests();
+                                Program.updateFinishedRequests();
+                                Program.updateInventory();
+                                Program.clearScreen();
                                     Console.ForegroundColor = ConsoleColor.Green;
-                                    Console.WriteLine("Request accepted");
+                                    Console.WriteLine("Request accepted. Press any key to continue");
 
                                 }
                                 else
                                 {
 
                                     Console.ForegroundColor = ConsoleColor.Red;
-                                    Console.WriteLine("Cannot approve due to exceeding quantity");
+                                    Console.WriteLine("Cannot approve due to exceeding quantity. Press any key to continue");
                                 }
 
                                 break;
                             case 1:
-                                Program.stocks[stkIndex].modifyQuantity(-(Program.pendingRequests[reqIndex].Quantity));
+                            AnsiConsole.Status()
+               .Start("[MediumTurquoise]Updating request in memory, please wait[/]", ctx =>
+               {
+                   Program.stocks[stkIndex].modifyQuantity(-(Program.pendingRequests[reqIndex].Quantity));
                                 Program.pendingRequests[reqIndex].completeRequest(false, this.username, this.name);
                                 Program.notifFinishedRequests.Add(Program.pendingRequests[reqIndex]);
                                 Program.pendingRequests.RemoveAt(reqIndex);
-                                Program.updateRequests();
+               });
+                            AnsiConsole.MarkupLine("[MediumSpringGreen]Request updated[/]");
+                            Program.updateRequests();
+                            Program.updateFinishedRequests();
+                            Program.clearScreen();
                                 Console.ForegroundColor = ConsoleColor.Green;
-                                Console.WriteLine("Request rejected");
+                                Console.WriteLine("Request rejected. Press any key to continue");
                                 break;
                         }
 
 
-                        break;
 
                     }
                     else
                     {
+                        Program.clearScreen();
                         Console.ForegroundColor = ConsoleColor.Red;
-                        Console.WriteLine("Request not found, try again");
+                        Console.WriteLine("Request not found, Press any key to continue");
                     }
 
 
 
-                }
+                
             }
+            Console.ReadKey();
         }
 
         internal void deleteStock()
@@ -929,17 +1180,15 @@ namespace HospitalPharmacyManagement
             if (Program.stocks.Count == 0)
             {
                 Console.ForegroundColor = ConsoleColor.Red;
-                Console.WriteLine("There are no stocks to delete");
+                Console.WriteLine("There are no stocks to delete. Press any key to continue");
             }
             else
             {
-                Console.ForegroundColor = ConsoleColor.Blue;
-                Console.WriteLine("Enter stock ID");
-                while (true)
-                {
-                    Console.ForegroundColor = ConsoleColor.White;
-                    Console.Write("->");
-                    tempItem = Console.ReadLine();
+                Console.ForegroundColor = ConsoleColor.Green;
+                Console.WriteLine("Removing an Item\n");
+
+                tempItem = AnsiConsole.Prompt(new TextPrompt<string>("[blue]Enter stock ID[/]:"));
+
                     for (int i = 0; i < Program.stocks.Count; i++)
                     {
                         if (Program.stocks[i].verifyId(tempItem))
@@ -952,65 +1201,76 @@ namespace HospitalPharmacyManagement
                     }
                     if (isExist)
                     {
-                        //abort all requests
-                        for (int i = 0; i < Program.pendingRequests.Count; i++)
-                        {
 
-                            if (Program.pendingRequests[i].verifyStkId(Program.stocks[stockIndex].StockId))
-                            {
-                                Program.pendingRequests[i].completeRequest(false, "Request Aborted", "Item Removed from Inventory");
-                                Program.notifAbortedRequests.Add(Program.pendingRequests[i]);
+                    Program.customMessagePresent = true;
+                    Program.customMessage = $"Removing {Program.stocks[stockIndex].StockId}";
+                    Program.clearScreen();
 
-                            }
-                        }
-                        Program.pendingRequests.RemoveAll(obj => obj.verifyStkId(Program.stocks[stockIndex].StockId));
+                    AnsiConsole.Status()
+.Start("[MediumTurquoise]Removing stock requests from memory, please wait[/]", ctx =>
+{
+    //abort all requests
+    for (int i = 0; i < Program.pendingRequests.Count; i++)
+    {
 
+        if (Program.pendingRequests[i].verifyStkId(Program.stocks[stockIndex].StockId))
+        {
+            Program.pendingRequests[i].completeRequest(false, "Request Aborted", "Item Removed from Inventory");
+            Program.notifAbortedRequests.Add(Program.pendingRequests[i]);
 
-                        Program.stocks.RemoveAt(stockIndex);
+        }
+    }
+    Program.pendingRequests.RemoveAll(obj => obj.verifyStkId(Program.stocks[stockIndex].StockId));
+}); AnsiConsole.MarkupLine($"[MediumSpringGreen]Requests removed[/]");
+
+                    Program.stocks.RemoveAt(stockIndex);
                         Program.updateInventory();
                         Program.updateRequests();
+                    Program.updateFinishedRequests();
+                    Program.clearScreen();
                         Console.ForegroundColor = ConsoleColor.Green;
                         Console.WriteLine("Item deleted");
                         Console.ForegroundColor = ConsoleColor.Blue;
                         Console.WriteLine("Press any key to continue");
-                        Console.ReadKey();
-                        break;
+                        
 
 
                     }
                     else
                     {
-                        Console.ForegroundColor = ConsoleColor.Red;
-                        Console.WriteLine("Item not found, try again");
+                    Program.clearScreen();
+                    Console.ForegroundColor = ConsoleColor.Red;
+                        Console.WriteLine("Item not found, press any key to continue");
                     }
 
-                }
+                
 
             }
+            Console.ReadKey();
         }
 
         internal void modifyStock()
         {
             bool isExist = false;
             int stockIndex = 0;
-            int action;
+            
 
-            string item, tempItem, tempUnit;
+            string item, tempItem, tempUnit,tempShelf;
             double tempQuantity;
             if (Program.stocks.Count == 0)
             {
                 Console.ForegroundColor = ConsoleColor.Red;
-                Console.WriteLine("There are no stocks to modify");
+                Console.WriteLine("There are no stocks to modify. Press any key to continue");
             }
             else
             {
-                Console.ForegroundColor = ConsoleColor.Blue;
-                Console.WriteLine("Enter stock ID");
-                while (true)
-                {
-                    Console.ForegroundColor = ConsoleColor.White;
-                    Console.Write("->");
-                    item = Console.ReadLine();
+                Program.customMessagePresent = true;
+                Program.customMessage = "Modifying an Item";
+                Console.ForegroundColor = ConsoleColor.Green;
+                Console.WriteLine("Modifying an Item\n");
+
+                item = AnsiConsole.Prompt(new TextPrompt<string>("[blue]Enter stock ID[/]:"));
+                
                     for (int i = 0; i < Program.stocks.Count; i++)
                     {
                         if (Program.stocks[i].verifyId(item))
@@ -1023,74 +1283,133 @@ namespace HospitalPharmacyManagement
                     }
                     if (isExist)
                     {
-                        Console.ForegroundColor = ConsoleColor.Green;
-                        Console.WriteLine($"Modifying details for {Program.stocks[stockIndex].Item}");
-                        Console.ForegroundColor = ConsoleColor.Blue;
-                        Console.WriteLine("Select which property to modify\n[0]Quantity\n[1]Details");
-                        action = Program.inputInt(0, 1, 2);
+                    Program.customMessage = $"Modifying details for {Program.stocks[stockIndex].StockId}";
+                    Program.clearScreen();
+
+                    var prompt = AnsiConsole.Prompt(
+    new SelectionPrompt<(string Label, int Key)>()
+    .Title("[blue]Select which property to modify[/]")
+    .UseConverter(choice => choice.Label)
+    .AddChoices(
+        ("Quantity", 0),
+        ("Details", 1)
+    )
+);
+                    var (label, action) = prompt;
+
+
 
                         switch (action)
                         {
                             case 0:
-                                Console.ForegroundColor = ConsoleColor.Blue;
-                                Console.WriteLine("Enter value that will be added to the current quantity");
+                            bool failOnce = false;
+                                
                                 while (true)
                                 {
-                                    tempQuantity = Program.inputDouble();
-                                    if ((Program.stocks[stockIndex].Quantity + tempQuantity) >= 0)
+                                if(!failOnce)
+                                {
+                                    Console.WriteLine();
+                                }
+                                Console.ForegroundColor = ConsoleColor.Blue;
+                                Console.Write("Enter value that will be added to the current quantity:");
+                                Console.ForegroundColor = ConsoleColor.White;
+                                try
+                                {
+                                    tempQuantity = double.Parse(Console.ReadLine());
+                                }
+                                catch (Exception e)
+                                {
+                                    failOnce = true;
+                                    Program.clearScreen();
+                                    Console.ForegroundColor = ConsoleColor.Red;
+                                    Console.WriteLine("Invalid value, try again");
+                                    continue;
+                                }
+
+
+
+
+
+
+                                if ((Program.stocks[stockIndex].Quantity + tempQuantity) >= 0)
                                     {
                                         break;
                                     }
+                                Program.clearScreen();
                                     Console.ForegroundColor = ConsoleColor.Red;
-                                    Console.WriteLine("Cannot modify quantity (adding this value will result to a negative quantity)");
+                                    Console.WriteLine("Cannot modify quantity (adding this value will result to a negative quantity), try again");
+                                failOnce = true;
                                 }
                                 Program.stocks[stockIndex].modifyQuantity(tempQuantity);
                                 break;
                             default:
                                 //modifying Item
                                 Console.ForegroundColor = ConsoleColor.Blue;
-                                Console.WriteLine($"Enter new item name (leave blank to use current name)");
+                                Console.Write($"Enter new item name (leave blank to use current name):");
                                 Console.ForegroundColor = ConsoleColor.White;
-                                Console.Write("->");
                                 tempItem = Console.ReadLine();
                                 if (!String.IsNullOrWhiteSpace(tempItem))
                                 {
                                     Program.stocks[stockIndex].modifyItem(tempItem);
                                 }
-
+                            Program.clearScreen();
                                 //modifying unit
                                 Console.ForegroundColor = ConsoleColor.Blue;
-                                Console.WriteLine($"Enter new unit (leave blank to use current unit)");
+                                Console.Write($"Enter new unit (leave blank to use current unit):");
                                 Console.ForegroundColor = ConsoleColor.White;
-                                Console.Write("->");
                                 tempUnit = Console.ReadLine();
                                 if (!String.IsNullOrWhiteSpace(tempUnit))
                                 {
                                     Program.stocks[stockIndex].modifyUnit(tempUnit);
                                 }
-
-                                break;
+                            Program.clearScreen();
+                            //modifying shelf
+                            Console.ForegroundColor = ConsoleColor.Blue;
+                            Console.Write($"Enter new shelf (leave blank to use current unit):");
+                            Console.ForegroundColor = ConsoleColor.White;
+                            tempShelf = Console.ReadLine();
+                            if (!String.IsNullOrWhiteSpace(tempShelf))
+                            {
+                                Program.stocks[stockIndex].modifyShelf(tempShelf);
+                            }
+                            Program.clearScreen();
+                            break;
                         }
 
-                        Program.updateInventory();
+                    Table table = new Table();
+                    table.AddColumns("[green]Stock ID[/]", "[green]Item[/]", "[green]Quantity[/]",
+                        "[green]Unit[/]", "[green]Shelf[/]", "[green]Expiration (MM:DD:YYYY)[/]", "[green]Requires Prescription[/]"
+                        ).BorderColor(Color.HotPink).Title("[green]New Item Details[/]");
+                    table.AddRow($"[yellow]{Program.stocks[stockIndex].StockId}[/]",
+$"[yellow]{Program.stocks[stockIndex].Item}[/]",
+$"[yellow]{Program.stocks[stockIndex].Quantity}[/]",
+$"[yellow]{Program.stocks[stockIndex].Unit}[/]",
+$"[yellow]{Program.stocks[stockIndex].Shelf}[/]",
+$"[yellow]{(Program.stocks[stockIndex].HasExpiration ? Program.stocks[stockIndex].Expiration : "None")}[/]",
+$"[yellow]{(Program.stocks[stockIndex].ReqPrescription ? "Yes" : "No")}[/]");
+                    Program.updateInventory();
                         Console.ForegroundColor = ConsoleColor.Green;
+
+                    Program.clearScreen();
                         Console.WriteLine("Item modified");
+                    AnsiConsole.Write(table);
                         Console.ForegroundColor = ConsoleColor.Blue;
                         Console.WriteLine("Press any key to continue");
-                        Console.ReadKey();
-                        break;
+                        
 
 
                     }
                     else
                     {
+                    Program.clearScreen();
                         Console.ForegroundColor = ConsoleColor.Red;
-                        Console.WriteLine("Item not found, try again");
+                        Console.WriteLine("Item not found, press any key to continue");
                     }
 
-                }
+                
 
             }
+            Console.ReadKey();
 
         }
 
@@ -1098,120 +1417,227 @@ namespace HospitalPharmacyManagement
         {
             string item, unit , shelf;
             double quantity;
-            bool tempPrescription;
-            int exp, expMonth, expYear, expDay , req;
-            DateOnly expiration;
-            Console.ForegroundColor = ConsoleColor.Blue;
-            Console.WriteLine("Enter name of the item");
-            item = Program.inputMandatoryText();
+            bool tempPrescription , exp;
+            int expMonth = 0;
+                int expYear = 0; 
+                int expDay = 0;
+            DateOnly expiration = DateOnly.Parse("2000-01-01");
 
-            Console.ForegroundColor = ConsoleColor.Blue;
-            Console.WriteLine("Enter quantity unit");
-            unit = Program.inputMandatoryText();
 
-            Console.ForegroundColor = ConsoleColor.Blue;
-            Console.WriteLine("Enter quantity");
-            quantity = Program.inputDouble(0, 0, 0);
+            Console.ForegroundColor = ConsoleColor.Green;
+            Console.WriteLine("Creating an Item\n");
+            Program.customMessagePresent = true;
+            Program.customMessage = "Creating an Item";
 
-            Console.ForegroundColor = ConsoleColor.Blue;
-            Console.WriteLine("Enter shelf placement");
-            shelf = Program.inputMandatoryText();
+            item = AnsiConsole.Prompt(new TextPrompt<string>("[blue]Enter name of the item:[/]"));
+            Program.clearScreen();
 
-            Console.ForegroundColor = ConsoleColor.Blue;
-            Console.WriteLine("Does the item require a prescription?\n[0]Yes\n[1]No");
-            req = Program.inputInt(0, 1, 2);
+            unit = AnsiConsole.Prompt(new TextPrompt<string>("[blue]Enter quantity unit:[/]"));
+            Program.clearScreen();
 
-            switch(req)
+            bool failOnce = false;
+            while(true)
             {
-                case 0:
-                    tempPrescription = true;
+                if (failOnce)
+                {
+                    AnsiConsole.MarkupLine($"[red]Invalid value, try again[/]");
+                }
+                else { Console.WriteLine(); }
+                Console.ForegroundColor = ConsoleColor.Blue;
+                Console.Write("Enter quantity:");
+                quantity = Program.inputDouble(0, 0, 0);
+                Program.clearScreen();
+                if (quantity == -1)
+                {
+                    failOnce = true;
+                }
+                else
+                {
                     break;
-                default:
-                    tempPrescription = false;
-                    break;
+                }
             }
 
-            Console.ForegroundColor = ConsoleColor.Blue;
-            Console.WriteLine("Does the item contain an expiration date?\n[0]Yes\n[1]No");
-            exp = Program.inputInt(0,1,2);
+            shelf = AnsiConsole.Prompt(new TextPrompt<string>("[blue]Enter shelf placement:[/]"));
+            Program.clearScreen();
 
-            switch(exp)
+
+            var prompt = AnsiConsole.Prompt(
+    new SelectionPrompt<(string Label, bool Key)>()
+    .Title("[blue]Does the item require a prescription?[/]")
+    .UseConverter(choice => choice.Label)
+    .AddChoices(
+        ("Yes", true),
+        ("No",false)
+    )
+);
+            var (label, action) = prompt;
+
+            tempPrescription = action;
+            
+
+
+            var prompt2 = AnsiConsole.Prompt(
+    new SelectionPrompt<(string Label, bool Key)>()
+    .Title("[blue]Does the item contain an expiration date?[/]")
+    .UseConverter(choice => choice.Label)
+    .AddChoices(
+        ("Yes", true),
+        ("No", false)
+    )
+);
+            var (label2, action2) = prompt2;
+            exp = action2;
+
+            if (exp)
             {
-                case 0:
-                    while (true)
+                while (true)
+                {
+                    try
                     {
-                        try
+                        failOnce = false;
+                        while (true)
                         {
-                            Console.ForegroundColor = ConsoleColor.Blue;
-                            Console.WriteLine("Enter year of expiration");
-                            expYear = Program.inputInt(2000, 0, 0);
-
-                            Console.ForegroundColor = ConsoleColor.Blue;
-                            Console.WriteLine("Enter month of expiration (1-12)");
-                            expMonth = Program.inputInt(1, 12, 2);
-
-                            Console.ForegroundColor = ConsoleColor.Blue;
-                            Console.WriteLine("Enter day of expiration");
-                            expDay = Program.inputInt(1, 31, 2);
-
-                            expiration = DateOnly.Parse($"{expYear}-{expMonth}-{expDay}");
-                            if(expiration >= DateOnly.FromDateTime(DateTime.Today))
+                            if (failOnce)
                             {
-                                break;
+                                AnsiConsole.MarkupLine($"[red]Invalid value, try again[/]");
+                            }
+                            else { Console.WriteLine(); }
+                            Console.ForegroundColor = ConsoleColor.Blue;
+                            Console.Write("Enter year of expiration:");
+                            expYear = Program.inputInt(2000, 0, 0);
+                            Program.clearScreen();
+                            if (expYear == -1)
+                            {
+                                failOnce = true;
                             }
                             else
                             {
-                                Console.ForegroundColor = ConsoleColor.Red;
-                                Console.WriteLine("Invalid Date (item already expired), try again");
+                                break;
                             }
                         }
-                        catch (Exception e) 
+
+                        failOnce = false;
+                        while (true)
                         {
-                            Console.ForegroundColor= ConsoleColor.Red;
-                            Console.WriteLine("Invalid Date, try again");
+                            if (failOnce)
+                            {
+                                AnsiConsole.MarkupLine($"[red]Invalid value, try again[/]");
+                            }
+                            else { Console.WriteLine(); }
+                            Console.ForegroundColor = ConsoleColor.Blue;
+                            Console.Write("Enter month of expiration (1-12):");
+                            expMonth = Program.inputInt(1, 12, 2);
+                            Program.clearScreen();
+                            if (expMonth == -1)
+                            {
+                                failOnce = true;
+                            }
+                            else
+                            {
+                                break;
+                            }
                         }
-                        
+
+                        failOnce = false;
+                        while (true)
+                        {
+                            if (failOnce)
+                            {
+                                AnsiConsole.MarkupLine($"[red]Invalid value, try again[/]");
+                            }
+                            else { Console.WriteLine(); }
+                            Console.ForegroundColor = ConsoleColor.Blue;
+                            Console.Write("Enter day of expiration (1-31):");
+                            expDay = Program.inputInt(1, 31, 2);
+                            
+                            Program.clearScreen();
+                            if (expDay == -1)
+                            {
+                                failOnce = true;
+                            }
+                            else
+                            {
+                                break;
+                            }
+                        }
+
+                        expiration = DateOnly.Parse($"{expYear}-{expMonth}-{expDay}");
+                        if (expiration >= DateOnly.FromDateTime(DateTime.Today))
+                        {
+                         break;
+                         }
+                        else
+                        {
+
+                            Console.ForegroundColor = ConsoleColor.Red;
+                            Console.WriteLine("Invalid Date (item already expired), press any key to try again");
+                            
+                        }
+                            
+                         
                     }
-                    
-
-                    Program.stocks.Add(new($"stk{Program.availableStockNumber}", item, quantity, unit, shelf, true, expiration , tempPrescription));
-                    break;
-                default:
-                    Program.stocks.Add(new($"stk{Program.availableStockNumber}", item, quantity, unit , shelf , false , DateOnly.FromDateTime(DateTime.Today), tempPrescription));
-                    break;
+                    catch (Exception e)
+                    {
+                        Console.ForegroundColor = ConsoleColor.Red;
+                        Console.WriteLine("Invalid Date (date does not exist), press any key to try again");
+                    }
+                    Console.ReadKey();
+                    Program.clearScreen();
+                }
             }
+            Program.clearScreen();
+            Table table = new Table();
+            table.AddColumns("[green]Stock ID[/]", "[green]Item[/]", "[green]Quantity[/]",
+                "[green]Unit[/]", "[green]Shelf[/]", "[green]Expiration (MM:DD:YYYY)[/]", "[green]Requires Prescription[/]"
+                ).BorderColor(Color.HotPink).Title("[green]Item Details[/]");
+            AnsiConsole.Status()
+.Start("[MediumTurquoise]Creating item in memory, please wait[/]", ctx =>
+{
+    Program.stocks.Add(new($"stk{Program.availableStockNumber}", item, quantity, unit, shelf, exp, (exp? expiration : DateOnly.FromDateTime(DateTime.Today)), tempPrescription));
+    table.AddRow($"[yellow]stk{Program.availableStockNumber}[/]",
+$"[yellow]{item}[/]",
+$"[yellow]{quantity}[/]",
+$"[yellow]{unit}[/]",
+$"[yellow]{shelf}[/]",
+$"[yellow]{(exp? expiration : "None")}[/]",
+$"[yellow]{(tempPrescription? "Yes": "No")}[/]");
 
+    Program.availableStockNumber++;
+});
 
-
-            
-
-            Program.availableStockNumber++;
+            AnsiConsole.MarkupLine($"[MediumSpringGreen]Item created[/]");
             Program.updateAvailableNumbers();
             Program.updateInventory();
 
+            Program.clearScreen();
             Console.ForegroundColor = ConsoleColor.Green;
             Console.WriteLine("Item registered");
-            Console.WriteLine($"Stock ID: stk{(Program.availableStockNumber - 1)}\nItem: {item}\nQuantity: {quantity}\nUnit: {unit}\nShelf: {shelf}");
-
+            AnsiConsole.Write(table);
+            AnsiConsole.MarkupLine("[blue]Press any key to continue[/]");
+            Console.ReadKey();
         }
 
         internal void searchOtherBranchStock()
         {
-            string tempItem;
+            Console.ForegroundColor = ConsoleColor.Green;
+            Console.WriteLine("Searching for an item in other branches\n");
+            string tempItem2;
             List<string> similarItemsName = new List<string> { };
             List<double> similarItemsQuantity = new List<double> { };
             List<string> similarItemsBranch = new List<string> { };
             List<string> similarItemsUnit = new List<string> { };
+            List<bool> similarItemsPres = new List<bool> { };
 
-            Console.ForegroundColor = ConsoleColor.Blue;
-            Console.WriteLine("Enter name of item");
-            tempItem = Program.inputMandatoryText();
+            tempItem2 = AnsiConsole.Prompt(new TextPrompt<string>("[blue]Enter name of item:[/]"));
 
-            Console.ForegroundColor = ConsoleColor.Green;
-            Console.WriteLine("Searching item in other branches");
+            Table table = new Table();
+            AnsiConsole.Status()
+        .Start("[MediumTurquoise]Searching item in other branches, please wait[/]", ctx =>
+        {
+
             for (int i = 0; i < Program.branchesName.Count; i++)
             {
-                if(Program.currentBranchIndex == i)
+                if (Program.currentBranchIndex == i)
                 {
                     continue;
                 }
@@ -1229,37 +1655,46 @@ namespace HospitalPharmacyManagement
                         string item = csv.GetField<string>("Item");
                         double quantity = csv.GetField<double>("Quantity");
                         string unit = csv.GetField<string>("Unit");
-
-                        if (item.Contains(tempItem, StringComparison.OrdinalIgnoreCase))
+                        bool pres = csv.GetField<bool>("ReqPrescription");
+                        if (item.Contains(tempItem2, StringComparison.OrdinalIgnoreCase))
                         {
                             similarItemsName.Add(item);
                             similarItemsQuantity.Add(quantity);
                             similarItemsBranch.Add(Program.branchesName[i]);
                             similarItemsUnit.Add(unit);
+                            similarItemsPres.Add(pres);
                         }
-                        
+
 
                     }
 
                 }
-                
+
+            }
+            table.Title("[green]Similar items in other branches[/]");
+            table.AddColumns("[green]Item[/]", "[green]Quantity[/]", "[green]Unit[/]", "[green]Requires Prescription[/]", "[green]Branch[/]");
+
+
+            for (int i = 0; i < similarItemsName.Count; i++)
+            {
+                table.AddRow($"[yellow]{similarItemsName[i]}[/]", $"[yellow]{similarItemsQuantity[i]}[/]", $"[yellow]{similarItemsUnit[i]}[/]", $"{(similarItemsPres[i] ? "Yes" : "No")}", $"[yellow]{similarItemsBranch[i]}[/]");
+
             }
 
+        });
             if (similarItemsName.Count == 0)
             {
                 Console.ForegroundColor = ConsoleColor.Red;
-                Console.WriteLine("Item not found in other branches");
+                Console.WriteLine("Item not found in other branches. Press any key to continue");
             }
             else
             {
-                Console.ForegroundColor = ConsoleColor.Green;
-                Console.WriteLine("Similar items\nItem | Quantity | Unit | Branch");
-                Console.ForegroundColor = ConsoleColor.Yellow;
-                for (int i = 0; i < similarItemsName.Count; i++)
-                {
-                    Console.WriteLine($"{similarItemsName[i]} | {similarItemsQuantity[i]} | {similarItemsUnit[i]} |{similarItemsBranch[i]}");
-                }
+                AnsiConsole.Write(table);
+                AnsiConsole.MarkupLine("[blue]Press any key to continue[/]");
+
             }
+            Console.ReadKey();
+            Program.clearScreen();
             Program.currentBranchPath = Program.branchesPath[Program.currentBranchIndex];
         }
 
@@ -1340,17 +1775,16 @@ namespace HospitalPharmacyManagement
             if (Program.staffs.Count == 1)
             {
                 Console.ForegroundColor = ConsoleColor.Red;
-                Console.WriteLine("There are no users to delete");
+                Console.WriteLine("There are no users to delete. Press any key to continue");
             }
             else
             {
-                Console.ForegroundColor = ConsoleColor.Blue;
-                Console.WriteLine("Enter username");
-                while (true)
-                {
-                    Console.ForegroundColor = ConsoleColor.White;
-                    Console.Write("->");
-                    tempUsername = Console.ReadLine();
+                
+                Console.ForegroundColor = ConsoleColor.Green;
+                Console.WriteLine("Removing a user\n");
+
+                tempUsername = AnsiConsole.Prompt(new TextPrompt<string>("[blue]Enter username[/]:"));
+                
                     for (int i = 1; i < Program.staffs.Count; i++)
                     {
                         if (Program.staffs[i].authenticateUsername(tempUsername))
@@ -1363,55 +1797,69 @@ namespace HospitalPharmacyManagement
                     }
                     if (isExist)
                     {
-                        //remove pending requests
+                    Program.customMessagePresent = true;
+                    Program.customMessage = $"Removing {Program.staffs[userIndex].Username}";
+                    Program.clearScreen();
+
+                    AnsiConsole.Status()
+.Start("[MediumTurquoise]Removing user's requests from memory, please wait[/]", ctx =>
+{
+    //remove pending requests
 
 
-                        Program.pendingRequests.RemoveAll(obj => obj.verifyUser(Program.staffs[userIndex].Username));
+    Program.pendingRequests.RemoveAll(obj => obj.verifyUser(Program.staffs[userIndex].Username));
 
-                        //transfer completed notif
-                        for (int i = 0; i < Program.notifFinishedRequests.Count; i++)
-                        {
-                            if (Program.notifFinishedRequests[i].verifyUser(Program.staffs[userIndex].Username))
-                            {
-                                Program.finishedRequests.Add(Program.notifFinishedRequests[i]);
+    //transfer completed notif
+    for (int i = 0; i < Program.notifFinishedRequests.Count; i++)
+    {
+        if (Program.notifFinishedRequests[i].verifyUser(Program.staffs[userIndex].Username))
+        {
+            Program.finishedRequests.Add(Program.notifFinishedRequests[i]);
 
-                            }
-                        }
-                        Program.notifFinishedRequests.RemoveAll(obj => obj.verifyUser(Program.staffs[userIndex].Username));
+        }
+    }
+    Program.notifFinishedRequests.RemoveAll(obj => obj.verifyUser(Program.staffs[userIndex].Username));
 
-                        //transfer aborted notif
-                        for (int i = 0; i < Program.notifAbortedRequests.Count; i++)
-                        {
-                            if (Program.notifAbortedRequests[i].verifyUser(Program.staffs[userIndex].Username))
-                            {
-                                Program.finishedRequests.Add(Program.notifAbortedRequests[i]);
+    //transfer aborted notif
+    for (int i = 0; i < Program.notifAbortedRequests.Count; i++)
+    {
+        if (Program.notifAbortedRequests[i].verifyUser(Program.staffs[userIndex].Username))
+        {
+            Program.finishedRequests.Add(Program.notifAbortedRequests[i]);
 
-                            }
-                        }
+        }
+    }
 
-                        Program.notifAbortedRequests.RemoveAll(obj => obj.verifyUser(Program.staffs[userIndex].Username));
+    Program.notifAbortedRequests.RemoveAll(obj => obj.verifyUser(Program.staffs[userIndex].Username));
+}); AnsiConsole.MarkupLine($"[MediumSpringGreen]Requests removed[/]");
+                    AnsiConsole.Status()
+.Start("[MediumTurquoise]Removing user from memory, please wait[/]", ctx =>
+{
+    //remove user
+    Program.staffs.RemoveAt(userIndex);
+}); AnsiConsole.MarkupLine($"[MediumSpringGreen]User removed[/]");
 
-                        //remove user
-                        Program.staffs.RemoveAt(userIndex);
-                        Program.updateUserBase(true);
+                    Program.updateUserBase(true);
+                    Program.clearScreen();
                         Console.ForegroundColor = ConsoleColor.Green;
                         Console.WriteLine("User deleted");
                         Console.ForegroundColor = ConsoleColor.Blue;
                         Console.WriteLine("Press any key to continue");
-                        Console.ReadKey();
-                        break;
+                        
 
 
                     }
                     else
                     {
-                        Console.ForegroundColor = ConsoleColor.Red;
-                        Console.WriteLine("Username not found, try again");
+                    Program.clearScreen();
+                    Console.ForegroundColor = ConsoleColor.Red;
+                        Console.WriteLine("Username not found, press any key to continue");
                     }
 
-                }
+                
 
             }
+            Console.ReadKey();
         }
 
         internal void displayUsers()
@@ -1419,19 +1867,25 @@ namespace HospitalPharmacyManagement
             if (Program.staffs.Count == 1)
             {
                 Console.ForegroundColor = ConsoleColor.Red;
-                Console.WriteLine("There are no users to display");
+                Console.WriteLine("There are no users to display. Press any key to continue");
             }
             else
             {
-                Console.ForegroundColor = ConsoleColor.Green;
-                Console.WriteLine("All user details\nUsername | Name | Password | Type");
-                Console.ForegroundColor = ConsoleColor.Yellow;
-                for (int i = 1; i < Program.staffs.Count; i++)
+                Table table = new Table().AddColumns("[green]Username[/]", "[green]Name[/]", "[green]Password[/]", "[green]Account Type[/]").BorderColor(Color.HotPink).Title("[green]All User' Details[/]");
+                AnsiConsole.Status()
+.Start("[MediumTurquoise]Fetching users, please wait[/]", ctx =>
+{
+    for (int i = 1; i < Program.staffs.Count; i++)
                 {
-                    Console.WriteLine($"{Program.staffs[i].Username} | {Program.staffs[i].Name} | {Program.staffs[i].requestPassword(Program.staffs[Program.authUserIndex].IsAdmin)} | " +
-                        $"{(Program.staffs[i].IsPharmacist ? "Pharmacist" : "Medical Staff")}");
+                    table.AddRow($"[yellow]{Program.staffs[i].Username}[/]", $"[yellow]{Program.staffs[i].Name}[/]", $"[yellow]{Program.staffs[i].requestPassword(true)}[/]", $"[yellow]{(Program.staffs[i].IsPharmacist ? "Pharmacist" : "Medical Staff")}[/]");
+
                 }
+            });
+                AnsiConsole.Write(table);
+                Console.ForegroundColor = ConsoleColor.Blue;
+                Console.WriteLine("Press any key to continue");
             }
+            Console.ReadKey();
         }
 
         internal void searchUser()
@@ -1439,50 +1893,55 @@ namespace HospitalPharmacyManagement
             bool isExist = false;
             string tempUsername;
             int userIndex = 0;
+            Table table = new Table().AddColumns("[green]Username[/]", "[green]Name[/]", "[green]Password[/]", "[green]Account Type[/]").BorderColor(Color.HotPink).Title("[green]Account Details[/]");
             if (Program.staffs.Count == 1)
             {
                 Console.ForegroundColor = ConsoleColor.Red;
-                Console.WriteLine("There are no users to display");
+                Console.WriteLine("There are no users to display. Press any key to continue");
             }
             else
             {
-                Console.ForegroundColor = ConsoleColor.Blue;
-                Console.WriteLine("Enter username");
-                while (true)
-                {
-                    Console.ForegroundColor = ConsoleColor.White;
-                    Console.Write("->");
-                    tempUsername = Console.ReadLine();
-                    for (int i = 1; i < Program.staffs.Count; i++)
-                    {
-                        if (Program.staffs[i].authenticateUsername(tempUsername))
-                        {
-                            isExist = true;
-                            userIndex = i;
-                            break;
-                        }
+                Program.customMessagePresent = true;
+                Program.customMessage = "Searching a user";
+                Console.ForegroundColor = ConsoleColor.Green;
+                Console.WriteLine("Searching a user\n");
 
-                    }
+                tempUsername = AnsiConsole.Prompt(new TextPrompt<string>("[blue]Enter username[/]:"));
+                AnsiConsole.Status()
+.Start("[MediumTurquoise]Searching account, please wait[/]", ctx =>
+{
+    for (int i = 1; i < Program.staffs.Count; i++)
+    {
+        if (Program.staffs[i].authenticateUsername(tempUsername))
+        {
+            isExist = true;
+            userIndex = i;
+            break;
+        }
+
+    }
+});
                     if (isExist)
                     {
-                        Console.ForegroundColor = ConsoleColor.Green;
-                        Console.WriteLine("User details\nUsername | Name | Password | Type");
-                        Console.ForegroundColor = ConsoleColor.Yellow;
-                        Console.WriteLine($"{Program.staffs[userIndex].Username} | {Program.staffs[userIndex].Name} | " +
-                            $"{Program.staffs[userIndex].requestPassword(Program.staffs[Program.authUserIndex].IsAdmin)} | {(Program.staffs[userIndex].IsPharmacist ? "Pharmacists" : "Medical Staff")}");
+                    Program.clearScreen();
+                    table.AddRow($"[yellow]{Program.staffs[userIndex].Username}[/]", $"[yellow]{Program.staffs[userIndex].Name}[/]", $"[yellow]{Program.staffs[userIndex].requestPassword(true)}[/]", $"[yellow]{(Program.staffs[userIndex].IsPharmacist ? "Pharmacist" : "Medical Staff")}[/]");
+                    AnsiConsole.Write(table);
+                    Console.ForegroundColor = ConsoleColor.Blue;
+                    Console.WriteLine("Press any key to continue");
 
-                        break;
-
-                    }
-                    else
-                    {
-                        Console.ForegroundColor = ConsoleColor.Red;
-                        Console.WriteLine("Username not found, try again");
-                    }
 
                 }
+                    else
+                    {
+                    Program.clearScreen();
+                    Console.ForegroundColor = ConsoleColor.Red;
+                        Console.WriteLine("Username not found, press any key to continue");
+                    }
+
+                
 
             }
+            Console.ReadKey();
         }
 
         internal void modifyUser()
@@ -1493,125 +1952,150 @@ namespace HospitalPharmacyManagement
             if (Program.staffs.Count == 1)
             {
                 Console.ForegroundColor = ConsoleColor.Red;
-                Console.WriteLine("There are no users to modify");
+                Console.WriteLine("There are no users to modify. Press any key to continue");
             }
             else
             {
-                Console.ForegroundColor = ConsoleColor.Blue;
-                Console.WriteLine("Enter username");
-                while (true)
+                Program.customMessagePresent = true;
+                Program.customMessage = "Modifying a user";
+                Console.ForegroundColor = ConsoleColor.Green;
+                Console.WriteLine("Modifying a user\n");
+
+                tempUsername = AnsiConsole.Prompt(new TextPrompt<string>("[blue]Enter username:[/]"));
+                
+
+                for (int i = 1; i < Program.staffs.Count; i++)
                 {
-                    Console.ForegroundColor = ConsoleColor.White;
-                    Console.Write("->");
-                    tempUsername = Console.ReadLine();
-                    for (int i = 1; i < Program.staffs.Count; i++)
+                    if (Program.staffs[i].authenticateUsername(tempUsername))
                     {
-                        if (Program.staffs[i].authenticateUsername(tempUsername))
-                        {
-                            isExist = true;
-                            userIndex = i;
-                            break;
-                        }
-
-                    }
-                    if (isExist)
-                    {
-                        Console.ForegroundColor = ConsoleColor.Green;
-                        Console.WriteLine($"Modifying details for {Program.staffs[userIndex].Username}");
-
-                        //modifying Name
-                        Console.ForegroundColor = ConsoleColor.Blue;
-                        Console.WriteLine($"Enter new name (leave blank to use current name)");
-                        Console.ForegroundColor = ConsoleColor.White;
-                        Console.Write("->");
-                        tempName = Console.ReadLine();
-                        if (!String.IsNullOrWhiteSpace(tempName))
-                        {
-                            Program.changeRequestsUser(Program.staffs[Program.authUserIndex].IsAdmin, Program.staffs[userIndex].Username, tempName);
-                            Program.staffs[userIndex].modifyName(Program.staffs[Program.authUserIndex].IsAdmin, tempName);
-                        }
-
-                        //modifying password
-                        Console.ForegroundColor = ConsoleColor.Blue;
-                        Console.WriteLine($"Enter new password (leave blank to use current password)");
-                        Console.ForegroundColor = ConsoleColor.White;
-                        Console.Write("->");
-                        tempPassword = Console.ReadLine();
-                        if (!String.IsNullOrWhiteSpace(tempPassword))
-                        {
-                            Program.staffs[userIndex].modifyPassword(Program.staffs[Program.authUserIndex].IsAdmin, tempPassword);
-                        }
-                        Program.updateUserBase(true);
-                        Console.ForegroundColor = ConsoleColor.Green;
-                        Console.WriteLine("User Modified");
-                        Console.ForegroundColor = ConsoleColor.Blue;
-                        Console.WriteLine("Press any key to continue");
-                        Console.ReadKey();
+                        isExist = true;
+                        userIndex = i;
                         break;
-
-
-                    }
-                    else
-                    {
-                        Console.ForegroundColor = ConsoleColor.Red;
-                        Console.WriteLine("Username not found, try again");
                     }
 
                 }
+                if (isExist)
+                {
+                    Program.customMessage = $"Modifying details for {Program.staffs[userIndex].Username}";
+                    Program.clearScreen();
+                    
+
+                    //modifying Name
+
+                    Console.ForegroundColor = ConsoleColor.Blue;
+                    Console.Write("Enter new name (leave blank to use current name):");
+                    Console.ForegroundColor = ConsoleColor.White;
+                    tempName = Console.ReadLine();
+                    Program.clearScreen();
+
+                    //modifying password
+                    Console.ForegroundColor = ConsoleColor.Blue;
+                    Console.Write($"Enter new password (leave blank to use current password):");
+                    Console.ForegroundColor = ConsoleColor.White;
+                    tempPassword = Console.ReadLine();
+                    Program.clearScreen();
+
+                    AnsiConsole.Status()
+.Start("[MediumTurquoise]Modifying account in memory, please wait[/]", ctx =>
+{
+    if (!String.IsNullOrWhiteSpace(tempPassword))
+    {
+        Program.staffs[userIndex].modifyPassword(Program.staffs[Program.authUserIndex].IsAdmin, tempPassword);
+    }
+    if (!String.IsNullOrWhiteSpace(tempName))
+    {
+        Program.staffs[userIndex].modifyName(Program.staffs[Program.authUserIndex].IsAdmin, tempName);
+    }
+}); AnsiConsole.MarkupLine($"[MediumSpringGreen]Account modified in memory[/]");
+                    Table table = new Table().AddColumns("[green]Username[/]", "[green]Name[/]", "[green]Password[/]" , "[green]Account Type[/]").BorderColor(Color.HotPink).Title("[green]New Account Details[/]");
+                    Program.updateUserBase(true);
+                    table.AddRow($"[yellow]{Program.staffs[userIndex].Username}[/]", $"[yellow]{Program.staffs[userIndex].Name}[/]", $"[yellow]{Program.staffs[userIndex].requestPassword(true)}[/]", $"[yellow]{(Program.staffs[userIndex].IsPharmacist ? "Pharmacist" : "Medical Staff")}[/]");
+                    Program.clearScreen() ;
+                    AnsiConsole.MarkupLine($"[MediumSpringGreen]User modified[/]");
+                    AnsiConsole.Write(table);
+                    Console.ForegroundColor = ConsoleColor.Blue;
+                    Console.WriteLine("Press any key to continue");
+                }
+                else
+                {
+                    Program.clearScreen();
+                    Console.ForegroundColor = ConsoleColor.Red;
+                    Console.WriteLine("Username not found, press any key to continue");
+                }
+                
 
             }
+            Console.ReadKey();
         }
 
         internal void createUser()
         {
-            string first_password, second_password, tempName, tempUsername;
-            int type;
-            Console.ForegroundColor = ConsoleColor.Blue;
-            Console.WriteLine("Enter name of the user");
-            tempName = Program.inputMandatoryText();
+            string first_password, second_password, tempName;
+            string tempUsername = "";
+
+            Console.ForegroundColor= ConsoleColor.Green;
+            Console.WriteLine("Creating a user\n");
+            Program.customMessagePresent = true;
+            Program.customMessage = "Creating a user";
+            tempName = AnsiConsole.Prompt(new TextPrompt<string>("[blue]Enter name of the user:[/]"));
+            Program.clearScreen();
+
             while (true)
             {
-                Console.ForegroundColor = ConsoleColor.Blue;
-                Console.WriteLine("Enter password of the user");
-                first_password = Program.inputMandatoryText();
-
-                Console.ForegroundColor = ConsoleColor.Blue;
-                Console.WriteLine("Enter password of the user again");
-                second_password = Program.inputMandatoryText();
-
+                first_password = AnsiConsole.Prompt(new TextPrompt<string>("[blue]Enter password of the user:[/]"));
+                Program.clearScreen();
+                second_password = AnsiConsole.Prompt(new TextPrompt<string>("[blue]Enter password of the user again:[/]"));
+                Program.clearScreen();
                 if (string.Equals(first_password, second_password, StringComparison.Ordinal))
+                {
+                    
+
+                    var prompt = AnsiConsole.Prompt(
+                new SelectionPrompt<(string Label, int Key)>()
+                .Title("[blue]SELECT ACCOUNT TYPE[/]")
+                .UseConverter(choice => choice.Label)
+                .AddChoices(
+                    ("Pharmacist", 0),
+                    ("Medical staff", 1)
+                )
+            );
+                    var (label, type) = prompt;
+
+
+                    AnsiConsole.Status()
+                .Start("[MediumTurquoise]Creating account in memory, please wait[/]", ctx =>
                 {
                     tempUsername = $"usr{Program.availableUsernameNumber}";
                     Program.availableUsernameNumber++;
-
-                    Console.ForegroundColor = ConsoleColor.Blue;
-                    Console.WriteLine("Select account type\n[0]Pharmacist\n[1]Medical staff");
-                    type = Program.inputInt(0, 1, 2);
-                    Console.ForegroundColor = ConsoleColor.Green;
-
-
                     if (type == 0)
                     {
                         Program.staffs.Add(new Pharmacists(tempUsername, tempName, first_password));
-                        Program.updateAvailableNumbers();
-                        Program.updateUserBase(true);
-                        Console.WriteLine("Pharmacist account created");
                     }
                     else
                     {
                         Program.staffs.Add(new MedicalStaff(tempUsername, tempName, first_password));
-                        Program.updateAvailableNumbers();
-                        Program.updateUserBase(true);
-                        Console.WriteLine("Medical staff account created");
                     }
+                }); AnsiConsole.MarkupLine($"[MediumSpringGreen]Account modified in memory[/]");
+                    Table table = new Table();
+                    table.AddColumns("[green]Username[/]", "[green]Name[/]", "[green]Password[/]").BorderColor(Color.HotPink).Title("[green]Account Details[/]");
 
-                    Console.WriteLine($"Username: {tempUsername}\nName: {tempName}\nPassword: {first_password}");
+                    Program.updateAvailableNumbers();
+                    Program.updateUserBase(true);
+                    Program.clearScreen();
+                    AnsiConsole.MarkupLine($"[MediumSpringGreen]{(Convert.ToBoolean(type) ? "Medical staff account created" : "Pharmacist account created")}[/]");
+                   
+                    table.AddRow($"[yellow]{tempUsername}[/]",$"[yellow]{tempName}[/]",$"[yellow]{first_password}[/]");
+                    AnsiConsole.Write(table);
+                    AnsiConsole.MarkupLine("[blue]Press any key to continue[/]");
+                    Console.ReadKey();
                     break;
                 }
                 else
                 {
                     Console.ForegroundColor = ConsoleColor.Red;
-                    Console.WriteLine("Passowrds does not match, please try again");
+                    Console.WriteLine("Passwords does not match, please try again. Press any key to continue");
+                    Console.ReadKey();
+                    Program.clearScreen();
                 }
 
             }
@@ -1627,48 +2111,54 @@ namespace HospitalPharmacyManagement
         internal void modifyMainAdministrator()
         {
             string tempName, tempPassword;
-            Console.ForegroundColor = ConsoleColor.Green;
-            Console.WriteLine($"Modifying details for main administrator");
 
+            Program.customMessagePresent = true;
+            Program.customMessage = "Modifying details for main administrator";
+            Console.ForegroundColor = ConsoleColor.Green;
+            Console.WriteLine("Modifying details for main administrator\n");
             //modifying Name
             Console.ForegroundColor = ConsoleColor.Blue;
             Console.WriteLine($"Enter new name (leave blank to use current name)");
-            Console.ForegroundColor = ConsoleColor.White;
             Console.Write("->");
+            Console.ForegroundColor = ConsoleColor.White;
             tempName = Console.ReadLine();
-            if (!String.IsNullOrWhiteSpace(tempName))
-            {
-                Program.staffs[0].modifyName(true, tempName);
-            }
+            Program.clearScreen();
+            
 
             //modifying password
             Console.ForegroundColor = ConsoleColor.Blue;
             Console.WriteLine($"Enter new password (leave blank to use current password)");
-            Console.ForegroundColor = ConsoleColor.White;
             Console.Write("->");
+            Console.ForegroundColor = ConsoleColor.White;
             tempPassword = Console.ReadLine();
-            if (!String.IsNullOrWhiteSpace(tempPassword))
-            {
-                Program.staffs[0].modifyPassword(true, tempPassword);
-            }
+            Program.clearScreen();
 
-            using (var writer = new StreamWriter(Program.mainAdministratorPath()))
-            using (var csvWriter = new CsvWriter(writer, CultureInfo.InvariantCulture))
-            {
-                csvWriter.WriteField("UserName");
-                csvWriter.WriteField("Name");
-                csvWriter.WriteField("Password");
-                csvWriter.NextRecord();
+            AnsiConsole.Status()
+                .Start("[MediumTurquoise]Updating Administrator, please wait[/]", ctx =>
+                {
+                    if (!String.IsNullOrWhiteSpace(tempName))
+                    {
+                        Program.staffs[0].modifyName(true, tempName);
+                    }
+                    if (!String.IsNullOrWhiteSpace(tempPassword))
+                    {
+                        Program.staffs[0].modifyPassword(true, tempPassword);
+                    }
+                    using (var writer = new StreamWriter(Program.mainAdministratorPath()))
+                    using (var csvWriter = new CsvWriter(writer, CultureInfo.InvariantCulture))
+                    {
+                        csvWriter.WriteField("UserName");
+                        csvWriter.WriteField("Name");
+                        csvWriter.WriteField("Password");
+                        csvWriter.NextRecord();
 
-                csvWriter.WriteField(Program.staffs[0].Username);
-                csvWriter.WriteField(Program.staffs[0].Name);
-                csvWriter.WriteField(Program.staffs[0].requestPassword(true));
-                csvWriter.NextRecord();
-            }
-
-
-            Console.ForegroundColor = ConsoleColor.Green;
-            Console.WriteLine("Main administrator Modified");
+                        csvWriter.WriteField(Program.staffs[0].Username);
+                        csvWriter.WriteField(Program.staffs[0].Name);
+                        csvWriter.WriteField(Program.staffs[0].requestPassword(true));
+                        csvWriter.NextRecord();
+                    }
+                });
+            AnsiConsole.MarkupLine("[MediumSpringGreen]Main Administrator Modified[/]");
             Console.ForegroundColor = ConsoleColor.Blue;
             Console.WriteLine("Press any key to continue");
             Console.ReadKey();
@@ -1676,45 +2166,62 @@ namespace HospitalPharmacyManagement
 
         internal void modifyAdministrator()
         {
-
-            Console.ForegroundColor= ConsoleColor.Blue;
-            Console.WriteLine("Select branch");
+            
+            var branchItems = new List<(string Label, int Index)>();
             for (int i = 0; i < Program.branchesPath.Count; i++)
             {
-                Console.WriteLine($"[{i}]{Program.branchesName[i]}");
+                branchItems.Add((Program.branchesName[i], i));
             }
-            Program.currentBranchIndex = Program.inputInt(0, (Program.branchesPath.Count - 1), 2);
+            Console.ForegroundColor = ConsoleColor.Green;
+            Console.WriteLine($"Modifying details of an administrator\n");
+            var prompt = AnsiConsole.Prompt(
+                new SelectionPrompt<(string Label, int Key)>()
+                .Title("[green]SELECT BRANCH[/]")
+                .UseConverter(choice => choice.Label)
+                .AddChoices(branchItems)
+            );
+            var (label, index) = prompt;
+
+            
+            Program.currentBranchIndex = index;
             Program.currentBranchPath = Program.branchesPath[Program.currentBranchIndex];
 
             
-                string tempName, tempPassword;
-                Console.ForegroundColor = ConsoleColor.Green;
-                Console.WriteLine($"Modifying details for administrator [{Program.branchesName[Program.currentBranchIndex]}]");
-
+                string tempName, tempPassword; 
+                Program.customMessagePresent = true;
+                Program.customMessage = $"Modifying details for administrator [{Program.branchesName[Program.currentBranchIndex]}]";
+                Program.clearScreen();
+                
                 //modifying Name
                 Console.ForegroundColor = ConsoleColor.Blue;
                 Console.WriteLine($"Enter new name (leave blank to use current name)");
-                Console.ForegroundColor = ConsoleColor.White;
                 Console.Write("->");
-                tempName = Console.ReadLine();
-                if (!String.IsNullOrWhiteSpace(tempName))
-                {
-                    Program.staffs[Program.currentBranchIndex+1].modifyName(true, tempName);
-                }
+            Console.ForegroundColor = ConsoleColor.White;
+            tempName = Console.ReadLine();
+                Program.clearScreen();
 
                 //modifying password
                 Console.ForegroundColor = ConsoleColor.Blue;
                 Console.WriteLine($"Enter new password (leave blank to use current password)");
-                Console.ForegroundColor = ConsoleColor.White;
                 Console.Write("->");
-                tempPassword = Console.ReadLine();
-                if (!String.IsNullOrWhiteSpace(tempPassword))
-                {
-                    Program.staffs[Program.currentBranchIndex + 1].modifyPassword(true, tempPassword);
-                }
+            Console.ForegroundColor = ConsoleColor.White;
+            tempPassword = Console.ReadLine();
+                Program.clearScreen();
 
             
-            using (var writer = new StreamWriter(Program.administratorPath()))
+
+            AnsiConsole.Status()
+                .Start("[MediumTurquoise]Updating Administrator, please wait[/]", ctx =>
+                {
+                    if (!String.IsNullOrWhiteSpace(tempName))
+                    {
+                        Program.staffs[Program.currentBranchIndex + 1].modifyName(true, tempName);
+                    }
+                    if (!String.IsNullOrWhiteSpace(tempPassword))
+                    {
+                        Program.staffs[Program.currentBranchIndex + 1].modifyPassword(true, tempPassword);
+                    }
+                    using (var writer = new StreamWriter(Program.administratorPath()))
             using (var csvWriter = new CsvWriter(writer, CultureInfo.InvariantCulture))
             {
                 csvWriter.WriteField("UserName");
@@ -1727,30 +2234,32 @@ namespace HospitalPharmacyManagement
                 csvWriter.WriteField(Program.staffs[Program.currentBranchIndex + 1].requestPassword(true));
                 csvWriter.NextRecord();
             }
+                });
+            AnsiConsole.MarkupLine("[MediumSpringGreen]Administrator Modified[/]");
 
-
-
-
-
-            Console.ForegroundColor = ConsoleColor.Green;
-            Console.WriteLine("Administrator Modified");
             Console.ForegroundColor = ConsoleColor.Blue;
             Console.WriteLine("Press any key to continue");
             Console.ReadKey();
+            
 
         }
 
         internal void displayAllAdministratorDetails()
         {
-            Console.ForegroundColor= ConsoleColor.Green;
-            Console.WriteLine("Displaying all administrators");
-            Console.WriteLine("Name | Password | Branch");
-            Console.ForegroundColor = ConsoleColor.Yellow;
-            for (int i = 0; i<Program.branchesName.Count; i++)
+            Table table = new Table();
+            table.AddColumns("[green]Name[/]", "[green]Password[/]" , "[green]Branch[/]").BorderColor(Color.HotPink).Title("[green]All administrator details[/]");
+            AnsiConsole.Status()
+                .Start("[MediumTurquoise]Fetching administrator details, please wait[/]", ctx =>
+                {
+                    for (int i = 0; i<Program.branchesName.Count; i++)
             {
-                Console.WriteLine($"{Program.staffs[i+1].Name} | {Program.staffs[i+1].requestPassword(true)} | {Program.branchesName[i]}");
+                table.AddRow($"[yellow]{Program.staffs[i+1].Name}[/]",$"[yellow]{Program.staffs[i+1].requestPassword(true)}[/]",$"[yellow]{Program.branchesName[i]}[/]");
 
             }
+                });
+            AnsiConsole.Write(table);
+            AnsiConsole.MarkupLine("[blue]Press any key to continue[/]");
+            Console.ReadKey();
         }
 
     }

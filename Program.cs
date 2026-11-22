@@ -8,17 +8,29 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Net.Security;
+using System.Reflection.Emit;
+
+
+
 
 
 //to do list
 
-//improve item searching system
-//fix guestuser (copy revised searching system)
+//improve item searching system - done
+//fix guestuser (copy revised searching system) - done
 //revise request rejection system (quantity)
 //revise finishedRequests file handling (do not load in memory)
 //improve ui with spectre
 //add graph reports
 //add all district hospitals
+
+//todays to do list
+/* modify displayHeader and clear screen - done
+ * add proper file handling in finished requests
+ * revise request rejection system
+ * figure out how to create tables in spectre especially on finished requests
+ * improve ui on the log in panel - done
+*/
 
 namespace HospitalPharmacyManagement
 {
@@ -56,6 +68,8 @@ namespace HospitalPharmacyManagement
 
         //configs
         internal static string initializeBranchPath() { return Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "csvFiles", currentBranchPath, "branchInitialize.csv"); }
+        
+        
 
         //loaded values
 
@@ -71,50 +85,26 @@ namespace HospitalPharmacyManagement
         internal static int availableStockNumber = 0;
         internal static int availableRequestNumber = 0;
 
+        //used for displayHeader
+        internal static bool userPresent = false;
+        internal static bool mainAdministratorPresent = false;
+        internal static bool administratorPresent = false;
+        internal static bool guestUserPresent = false;
+        internal static bool branchPresent = false;
+        internal static bool customMessagePresent = false;
+        internal static string customMessage;
+
         //file handling methods
 
-        //!!! REMOVE THIS METHOD LATER PRESENTATION ONLY - NOT MEMORY EFFICIENT - USED FOR SEARCH AND DISPLAY FINISHED REQUESTS!!!
-        internal static void loadFinishedRequests()
-        {
-            using (var reader = new StreamReader(finishedRequestsPath()))
-            using (var csv = new CsvReader(reader, CultureInfo.InvariantCulture))
-            {
-                csv.Read();
-                csv.ReadHeader();
-
-                while (csv.Read())
-                {
-                    string reqId = csv.GetField<string>("ReqId");
-                    string username = csv.GetField<string>("Username");
-                    string name = csv.GetField<string>("Name");
-                    string stkId = csv.GetField<string>("StkId");
-                    string itemRequest = csv.GetField<string>("ItemRequest");
-                    double quantity = csv.GetField<double>("Quantity");
-                    string quantityUnit = csv.GetField<string>("QuantityUnit");
-                    string room = csv.GetField<string>("Room");
-                    DateTime timeRequested = csv.GetField<DateTime>("TimeRequested");
-                    bool isAccepted = csv.GetField<bool>("IsAccepted");
-                    string pharmaUsername = csv.GetField<string>("PharmaUsername");
-                    string pharmaName = csv.GetField<string>("PharmaName");
-                    DateTime timeCompleted = csv.GetField<DateTime>("TimeCompleted");
-
-
-                    finishedRequests.Add(new Request(reqId, username, name, stkId, itemRequest, quantity, quantityUnit, room, timeRequested, isAccepted, pharmaUsername, pharmaName, timeCompleted));
-
-                }
-
-            }
-        }
 
         internal static void loadUserBase()
         {
-
-            Console.ForegroundColor = ConsoleColor.Cyan;
-            Console.WriteLine("Loading users, please wait");
-
-            //load admin
-            using (var reader = new StreamReader(administratorPath()))
-            using (var csv = new CsvReader(reader, CultureInfo.InvariantCulture))
+            AnsiConsole.Status()
+                .Start("[MediumTurquoise]Loading users, please wait[/]", ctx =>
+                {
+                    //load admin
+                    using (var reader = new StreamReader(administratorPath()))
+                    using (var csv = new CsvReader(reader, CultureInfo.InvariantCulture))
             {
                 csv.Read();
                 csv.ReadHeader();
@@ -126,9 +116,8 @@ namespace HospitalPharmacyManagement
                 staffs.Add(new Administrator(username, name, password));
 
             }
-
-            //load users
-            using (var reader = new StreamReader(userBasePath()))
+                    //load users
+                    using (var reader = new StreamReader(userBasePath()))
             using (var csv = new CsvReader(reader, CultureInfo.InvariantCulture))
             {
                 csv.Read();
@@ -151,16 +140,16 @@ namespace HospitalPharmacyManagement
                 }
 
             }
-
-            Console.ForegroundColor = ConsoleColor.Green;
-            Console.WriteLine("Users loaded\n");
+        });
+            AnsiConsole.MarkupLine("[MediumSpringGreen]Users loaded[/]");
         }
         internal static void updateUserBase(bool isAdmin)
         {
-            Console.ForegroundColor = ConsoleColor.Cyan;
-            Console.WriteLine("Updating userbase, please wait");
 
-            using (var writer = new StreamWriter(tempUserBasePath()))
+            AnsiConsole.Status()
+                .Start("[MediumTurquoise]Updating userbase, please wait[/]", ctx =>
+                {
+                    using (var writer = new StreamWriter(tempUserBasePath()))
             using (var csvWriter = new CsvWriter(writer, CultureInfo.InvariantCulture))
             {
 
@@ -189,17 +178,18 @@ namespace HospitalPharmacyManagement
 
             File.Delete(userBasePath());
             File.Move(tempUserBasePath(), userBasePath());
+                });
+            AnsiConsole.MarkupLine("[MediumSpringGreen]Userbase updated[/]");
 
-            Console.ForegroundColor = ConsoleColor.Green;
-            Console.WriteLine("Userbase updated\n");
         }
 
         internal static void loadAvailableNumbers()
         {
-            Console.ForegroundColor = ConsoleColor.Cyan;
-            Console.WriteLine("Loading available numbers, please wait");
 
-            using (var reader = new StreamReader(availableNumbersPath()))
+            AnsiConsole.Status()
+                .Start("[MediumTurquoise]Loading available numbers, please wait[/]", ctx =>
+                {
+                    using (var reader = new StreamReader(availableNumbersPath()))
             using (var csv = new CsvReader(reader, CultureInfo.InvariantCulture))
             {
                 csv.Read();
@@ -215,15 +205,16 @@ namespace HospitalPharmacyManagement
 
             }
 
-            Console.ForegroundColor = ConsoleColor.Green;
-            Console.WriteLine("Available numbers loaded\n");
+                });
+            AnsiConsole.MarkupLine("[MediumSpringGreen]Available numbers loaded[/]");
+            
         }
         internal static void updateAvailableNumbers()
         {
-            Console.ForegroundColor = ConsoleColor.Cyan;
-            Console.WriteLine("Updating available numbers, please wait");
-
-            using (var writer = new StreamWriter(tempAvailableNumbersPath()))
+            AnsiConsole.Status()
+                .Start("[MediumTurquoise]Updating available numbers, please wait[/]", ctx =>
+                {
+                    using (var writer = new StreamWriter(tempAvailableNumbersPath()))
             using (var csvWriter = new CsvWriter(writer, CultureInfo.InvariantCulture))
             {
 
@@ -245,17 +236,17 @@ namespace HospitalPharmacyManagement
 
             File.Delete(availableNumbersPath());
             File.Move(tempAvailableNumbersPath(), availableNumbersPath());
-
-            Console.ForegroundColor = ConsoleColor.Green;
-            Console.WriteLine("Available numbers updated\n");
+                });
+            AnsiConsole.MarkupLine("[MediumSpringGreen]Available numbers updated[/]");
+          
         }
 
         internal static void loadInventory()
         {
-            Console.ForegroundColor = ConsoleColor.Cyan;
-            Console.WriteLine("Loading inventory, please wait");
-
-            using (var reader = new StreamReader(inventoryPath()))
+            AnsiConsole.Status()
+                .Start("[MediumTurquoise]Loading inventory, please wait[/]", ctx =>
+                {
+                    using (var reader = new StreamReader(inventoryPath()))
             using (var csv = new CsvReader(reader, CultureInfo.InvariantCulture))
             {
                 csv.Read();
@@ -277,16 +268,16 @@ namespace HospitalPharmacyManagement
                 }
 
             }
-
-            Console.ForegroundColor = ConsoleColor.Green;
-            Console.WriteLine("Inventory loaded\n");
+                });
+            AnsiConsole.MarkupLine("[MediumSpringGreen]Inventory loaded[/]");
+           
         }
         internal static void updateInventory()
         {
-            Console.ForegroundColor = ConsoleColor.Cyan;
-            Console.WriteLine("Updating inventory, please wait");
-
-            using (var writer = new StreamWriter(tempInventoryPath()))
+            AnsiConsole.Status()
+                .Start("[MediumTurquoise]Updating inventory, please wait[/]", ctx =>
+                {
+                    using (var writer = new StreamWriter(tempInventoryPath()))
             using (var csvWriter = new CsvWriter(writer, CultureInfo.InvariantCulture))
             {
 
@@ -321,18 +312,18 @@ namespace HospitalPharmacyManagement
 
             File.Delete(inventoryPath());
             File.Move(tempInventoryPath(), inventoryPath());
-
-            Console.ForegroundColor = ConsoleColor.Green;
-            Console.WriteLine("Inventory updated\n");
+                });
+            AnsiConsole.MarkupLine("[MediumSpringGreen]Inventory updated[/]");
+            
         }
 
         internal static void loadRequests()
         {
-            Console.ForegroundColor = ConsoleColor.Cyan;
-            Console.WriteLine("Loading requests, please wait");
-
-            //pending requests
-            using (var reader = new StreamReader(pendingRequestsPath()))
+            AnsiConsole.Status()
+                .Start("[MediumTurquoise]Loading requests, please wait[/]", ctx =>
+                {
+                    //pending requests
+                    using (var reader = new StreamReader(pendingRequestsPath()))
             using (var csv = new CsvReader(reader, CultureInfo.InvariantCulture))
             {
                 csv.Read();
@@ -416,20 +407,17 @@ namespace HospitalPharmacyManagement
                 }
 
             }
+                });
+            AnsiConsole.MarkupLine("[MediumSpringGreen]Requests loaded[/]");
 
-
-
-
-            Console.ForegroundColor = ConsoleColor.Green;
-            Console.WriteLine("Requests loaded\n");
         }
         internal static void updateRequests()
         {
-            Console.ForegroundColor = ConsoleColor.Cyan;
-            Console.WriteLine("Updating requests, please wait");
-
-            //pending requests
-            using (var writer = new StreamWriter(tempPendingRequestsPath()))
+            AnsiConsole.Status()
+                .Start("[MediumTurquoise]Updating requests, please wait[/]", ctx =>
+                {
+                    //pending requests
+                    using (var writer = new StreamWriter(tempPendingRequestsPath()))
             using (var csvWriter = new CsvWriter(writer, CultureInfo.InvariantCulture))
             {
 
@@ -563,8 +551,18 @@ namespace HospitalPharmacyManagement
             File.Delete(notifAbortedRequestsPath());
             File.Move(tempNotifAbortedRequestsPath(), notifAbortedRequestsPath());
 
-            //finished requests 
-            using (var reader = new StreamReader(initializeBranchPath()))
+            
+                });
+            AnsiConsole.MarkupLine("[MediumSpringGreen]Requests updated[/]");
+        }
+
+        internal static void updateFinishedRequests()
+        {
+            AnsiConsole.Status()
+                .Start("[MediumTurquoise]Updating finished requests, please wait[/]", ctx =>
+                {
+                    //finished requests 
+                    using (var reader = new StreamReader(initializeBranchPath()))
             using (var csv = new CsvReader(reader, CultureInfo.InvariantCulture))
             {
                 csv.Read();
@@ -649,13 +647,14 @@ namespace HospitalPharmacyManagement
                             csvWriter.NextRecord();
                         }
                     }
-                }
-                
 
-                
+                }
+
+
+
 
             }
-            //update branch initialize - InitialFinishRequest used for proper initalize CSV file for finished request
+            //update branch initialize - InitialFinishRequest used for proper initalize CSV file for finished request - set True (in file) if finished requests CSV is empty
             using (var writer = new StreamWriter(initializeBranchPath()))
             using (var csvWriter = new CsvWriter(writer, CultureInfo.InvariantCulture))
             {
@@ -664,19 +663,17 @@ namespace HospitalPharmacyManagement
                 csvWriter.WriteField(false);
                 csvWriter.NextRecord();
             }
-                finishedRequests.Clear();
-
-            Console.ForegroundColor = ConsoleColor.Green;
-            Console.WriteLine("Requests updated\n");
+            finishedRequests.Clear();
+                });
+            AnsiConsole.MarkupLine("[MediumSpringGreen]Finished Requests updated[/]");
         }
-
         internal static void loadAdministrators()
         {
-            Console.ForegroundColor = ConsoleColor.Cyan;
-            Console.WriteLine("Loading administrators, please wait");
-
-            //load main admin
-            using (var reader = new StreamReader(mainAdministratorPath()))
+            AnsiConsole.Status()
+                .Start("[MediumTurquoise]Loading administrators, please wait[/]", ctx =>
+                {
+                    //load main admin
+                    using (var reader = new StreamReader(mainAdministratorPath()))
             using (var csv = new CsvReader(reader, CultureInfo.InvariantCulture))
             {
                 csv.Read();
@@ -709,9 +706,9 @@ namespace HospitalPharmacyManagement
                 }
             }
 
-            Console.ForegroundColor = ConsoleColor.Green;
-            Console.WriteLine("Administrators loaded\n");
-
+            
+                });
+            AnsiConsole.MarkupLine("[MediumSpringGreen]Administrators loaded[/]");
         }
 
         //authentication values
@@ -723,56 +720,14 @@ namespace HospitalPharmacyManagement
 
         static void Main(string[] args)
         {
-            
-            /*
-            string[] options = { "Start Game", "Load Save", "Options", "Exit" };
-            int selectedIndex = 0;
-            ConsoleKey key;
-
-            Console.CursorVisible = false;
-
-            do
-            {
-                Console.Clear();
-                Console.WriteLine("Use Up/Down arrows to navigate and Enter to select:\n");
-
-                for (int i = 0; i < options.Length; i++)
-                {
-                    if (i == selectedIndex)
-                    {
-                        Console.ForegroundColor = ConsoleColor.Green;
-                        Console.WriteLine($"> {options[i]}");
-                        Console.ResetColor();
-                    }
-                    else
-                    {
-                        Console.WriteLine($"  {options[i]}");
-                    }
-                }
-
-                key = Console.ReadKey(true).Key;
-
-                if (key == ConsoleKey.UpArrow)
-                {
-                    selectedIndex = (selectedIndex == 0) ? options.Length - 1 : selectedIndex - 1;
-                }
-                else if (key == ConsoleKey.DownArrow)
-                {
-                    selectedIndex = (selectedIndex == options.Length - 1) ? 0 : selectedIndex + 1;
-                }
-
-            } while (key != ConsoleKey.Enter);
-
-            Console.CursorVisible = true;
-            */
-
             initialize();
         }
 
         internal static void initialize() //select branches
         {
-            Console.Clear();
+            Console.Clear(); //do not replace clear
 
+            branchPresent = false;
             staffs.Clear();
             pendingRequests.Clear();
             notifFinishedRequests.Clear();
@@ -782,60 +737,94 @@ namespace HospitalPharmacyManagement
 
             loadAdministrators();
 
-            Console.Clear();
+            clearScreen();
+            
 
-            displayHeader();
-            Console.ForegroundColor = ConsoleColor.Green;
-            Console.WriteLine("BRANCHES SELECTION PANEL\n");
-
-            int action;
-            Console.ForegroundColor= ConsoleColor.Blue;
-            Console.WriteLine("[0]Log in - Main Administrator\n\nBranches");
+            var branchItems = new List<(string Label, int Index)>();
             for (int i = 0; i < branchesName.Count; i++)
             {
-                Console.WriteLine($"[{(i + 1)}]{branchesName[i]}");
+                branchItems.Add((branchesName[i], (i + 1)));
+
             }
-            action = inputInt(0,branchesName.Count,2);
+            var prompt = AnsiConsole.Prompt(
+                new SelectionPrompt<(string Label, int Key)>()
+                .Title("[green]BRANCHES SELECTION PANEL[/]")
+                .UseConverter(choice => choice.Label)
+                .AddChoices(
+                    ("Log in - Main Administrator", 0)
+                )
+                .AddChoiceGroup(("[green]Branches[/]", -1), branchItems)
+            );
+            var (label, action) = prompt;
+
+            bool passwordFail = false;
+            bool authenticated = false;
+            int passAttempt = 4;
             if (action == 0)
-            {
-                Console.ForegroundColor = ConsoleColor.Blue;
-                Console.WriteLine($"Enter password for main administrator");
+            { //main admin
+                
+
                 while (true)
                 {
-                    Console.ForegroundColor = ConsoleColor.White;
-                    Console.Write("->");
-                    authPassword = inputPassword();
-
-                    if (staffs[0].authenticatePassword(authPassword))
+                    clearScreen();
+                    if (passwordFail)
                     {
-                        Console.Clear();
-                        displayHeader();
-                        Console.ForegroundColor = ConsoleColor.Green;
-                        Console.WriteLine($"Welcome, {staffs[0].Name}");
-                        break;
+                        if(passAttempt == 1)
+                        {
+                            AnsiConsole.MarkupLine($"[red]Incorrect password. Please try again. ({passAttempt} attempt remaining)[/]");
+                        }
+                        else
+                        {
+                            AnsiConsole.MarkupLine($"[red]Incorrect password. Please try again. ({passAttempt} attempts remaining)[/]");
+                        }
+                        
                     }
                     else
                     {
-                        Console.ForegroundColor = ConsoleColor.Red;
-                        Console.WriteLine("\nIncorrect password");
+                        Console.WriteLine();
                     }
-                }
+                    authPassword = AnsiConsole.Prompt(new TextPrompt<string>("[blue]Enter password for main administrator[/]:")
+                        .Secret()
+                    );
 
-                mainAdministrationPanel();
+                    if (staffs[0].authenticatePassword(authPassword))
+                    {
+                        authenticated = true;
+                        break;
+                    }
+                    passwordFail = true;
+                    passAttempt--;
+                    if(passAttempt == 0)
+                    {
+                        break;
+                    }
+
+
+                }
+                if(authenticated)
+                {
+                    mainAdministratorPresent = true;
+                    clearScreen();
+                    mainAdministrationPanel();
+                }
+                else
+                {
+                    clearScreen();
+                    AnsiConsole.MarkupLine($"[red]Log in failed. Press any key to return to Branch Selection Menu.[/]");
+                    Console.ReadKey(true);
+                    initialize();
+                    
+                }
+                
             }
             else
             {
                 currentBranchIndex = action - 1;
                 currentBranchPath = branchesPath[currentBranchIndex];
 
-                Console.Clear();
+                Console.Clear(); // do not replace clear
 
                 staffs.Clear();
-                pendingRequests.Clear();
-                notifFinishedRequests.Clear();
-                notifAbortedRequests.Clear();
-                finishedRequests.Clear();
-                stocks.Clear();
 
 
                 loadAvailableNumbers();
@@ -843,36 +832,56 @@ namespace HospitalPharmacyManagement
                 loadInventory();
                 loadRequests();
 
+                branchPresent = true;
+
                 authenticate();
             }
 
-
-
-            
         }
 
         internal static void authenticate() // authenticate user
         {
             
-            Console.Clear();
-            displayHeader();
+            
 
             bool isGuest = false;
-            Console.ForegroundColor = ConsoleColor.Green;
-            Console.WriteLine($"LOG IN PANEL [{branchesName[currentBranchIndex]}]\n");
+            bool changeBranch = false;
+
+            bool userFail = false;
+            bool passwordFail = false;
+            int passAttempt = 4;
 
             //authenticating username
-            Console.ForegroundColor = ConsoleColor.Blue;
-            Console.WriteLine("Enter username (enter \"guest\" for guest mode)");
             while (true)
             {
+                clearScreen();
+
+                Console.ForegroundColor = ConsoleColor.Green;
+                Console.WriteLine("LOG IN PANEL");
+                if (userFail)
+                {
+                        AnsiConsole.MarkupLine($"[red]Username not found[/]");
+                }
+                else
+                {
+                    Console.WriteLine();
+                }
                 userNameAuthenticated = false;
-                Console.ForegroundColor = ConsoleColor.White;
-                Console.Write("->");
-                authUsername = Console.ReadLine();
+                Console.ForegroundColor = ConsoleColor.Blue;
+                Console.WriteLine("Enter username (enter \"guest\" for guest mode , enter \"change\" to switch branches)");
+                authUsername = AnsiConsole.Prompt(new TextPrompt<string>("[blue]->[/]"));
+
                 if(string.Equals(authUsername, "guest", StringComparison.Ordinal))
                 {
                     isGuest = true;
+                    guestUserPresent = true;
+                    break;
+                }
+
+                if (string.Equals(authUsername, "change", StringComparison.Ordinal))
+                {
+                    changeBranch = true;
+                    initialize();
                     break;
                 }
 
@@ -889,62 +898,81 @@ namespace HospitalPharmacyManagement
 
                 if (userNameAuthenticated)
                 {
-                    Console.ForegroundColor = ConsoleColor.Blue;
-                    Console.WriteLine($"Enter password for {staffs[authUserIndex].Username}");
                     break;
                 }
-                else
-                {
-                    Console.ForegroundColor = ConsoleColor.Red;
-                    Console.WriteLine("Username not found");
-                }
+                userFail = true;
             }
 
             //authenticating password
             while (true)
             {
-                if(isGuest)
+                clearScreen();
+                if (isGuest)
                 {
-                    Console.Clear();
-                    displayHeader();
-                    Console.ForegroundColor = ConsoleColor.Green;
-                    Console.WriteLine($"Welcome, Guest");
                     guestUserPanel();
                     break;
                 }
-                Console.ForegroundColor = ConsoleColor.White;
-                Console.Write("->");
-                authPassword = inputPassword();
+                if(changeBranch)
+                {
+                    break;
+                }
+
+                Console.ForegroundColor = ConsoleColor.Green;
+                Console.WriteLine("LOG IN PANEL");
+                if (passwordFail)
+                {
+                    if (passAttempt == 1)
+                    {
+                        AnsiConsole.MarkupLine($"[red]Incorrect password. Please try again. ({passAttempt} attempt remaining)[/]");
+                    }
+                    else
+                    {
+                        AnsiConsole.MarkupLine($"[red]Incorrect password. Please try again. ({passAttempt} attempts remaining)[/]");
+                    }
+
+                }
+                else
+                {
+                    Console.WriteLine();
+                }
+
+                authPassword = AnsiConsole.Prompt(new TextPrompt<string>($"[blue]Enter password for {staffs[authUserIndex].Username}:[/]")
+                        .Secret());
 
                 if (staffs[authUserIndex].authenticatePassword(authPassword))
                 {
-                    Console.Clear();
-                    displayHeader();
-                    Console.ForegroundColor = ConsoleColor.Green;
-                    Console.WriteLine($"Welcome, {staffs[authUserIndex].Name}");
                     if (staffs[authUserIndex].IsPharmacist)
                     {
-                        Console.WriteLine("Account type: Pharmacist\n");
+                        userPresent = true;
+                        clearScreen();
                         pharmacistsPanel();
                     }
                     else if (staffs[authUserIndex].IsAdmin)
                     {
-                        Console.WriteLine("Account type: Administrator\n");
+                        administratorPresent = true;
+                        clearScreen();
                         administratorPanel();
                     }
                     else
                     {
-                        Console.WriteLine("Account type: Medical Staff\n");
+                        userPresent = true;
+                        clearScreen();
                         medicalStaffPanel();
                     }
                     break;
                 }
-                else
+                passwordFail = true;
+                passAttempt--;
+                if (passAttempt == 0)
                 {
-                    Console.ForegroundColor = ConsoleColor.Red;
-                    Console.WriteLine("\nIncorrect password");
+                    clearScreen();
+                    AnsiConsole.MarkupLine($"[red]Log in failed. Press any key to return to Log In Panel[/]");
+                    Console.ReadKey(true);
+                    authenticate();
+                    break;
                 }
             }
+
 
 
         }
@@ -953,57 +981,70 @@ namespace HospitalPharmacyManagement
         //CLI
         internal static void pharmacistsPanel()
         {
+            customMessagePresent = false;
+            Program.clearScreen();
             ((Pharmacists)staffs[authUserIndex]).checkExpiration();
-            int action;
-            Console.ForegroundColor = ConsoleColor.Blue;
-            Console.WriteLine("\nSelect action\n[0]Display all pending request details\n[1]Display all stock details\n" +
-                "[2]Create item\n[3]Delete item\n[4]Modify stocks\n[5]Search an item\n[6]Search a pending request\n[7]Approve a request\n[8]Display all finished request details\n[9]Search a finished request\n[10]Search an item in other branches\n[11]Log out");
-            action = inputInt(0, 11, 2);
+
+            var prompt = AnsiConsole.Prompt(
+                new SelectionPrompt<(string Label, int Key)>()
+                .Title("[green]SELECT ACTION[/]")
+                .UseConverter(choice => choice.Label)
+                .AddChoices(
+                    ("Display all pending request details", 1),
+                    ("Display all stock details", 2),
+                    ("Create item", 3),
+                    ("Delete item", 4),
+                    ("Modify stocks", 5),
+                    ("Search an item", 6),
+                    ("Search a pending request", 7),
+                    ("Approve a request", 8),
+                    ("Display all finished request details", 9),
+                    ("Search an item in other branches", 10),
+                    ("Log out", 0)
+                ).PageSize(11)
+            );
+            var (label, action) = prompt;
+
 
             switch (action)
             {
 
-                case 0:
-                    staffs[authUserIndex].displayAllPendingRequests();
-
-                    pharmacistsPanel();
-                    break;
                 case 1:
-                    staffs[authUserIndex].displayAllStocks();
+                    staffs[authUserIndex].displayAllPendingRequests();
                     pharmacistsPanel();
                     break;
                 case 2:
+                    staffs[authUserIndex].displayAllStocks();
+                    pharmacistsPanel();
+                    break;
+                case 3:
                     ((Pharmacists)staffs[authUserIndex]).createItem();
 
 
                     pharmacistsPanel();
                     break;
-                case 3:
+                case 4:
                     ((Pharmacists)staffs[authUserIndex]).deleteStock();
                     pharmacistsPanel();
                     break;
-                case 4:
+                case 5:
                     ((Pharmacists)staffs[authUserIndex]).modifyStock();
                     pharmacistsPanel();
                     break;
-                case 5:
+                case 6:
                     staffs[authUserIndex].searchItem();
                     pharmacistsPanel();
                     break;
-                case 6:
+                case 7:
                     staffs[authUserIndex].searchPendingRequests();
                     pharmacistsPanel();
                     break;
-                case 7:
+                case 8:
                     ((Pharmacists)staffs[authUserIndex]).approveRequest();
                     pharmacistsPanel();
                     break;
-                case 8:
-                    staffs[authUserIndex].displayAllFinishedRequests();
-                    pharmacistsPanel();
-                    break;
                 case 9:
-                    staffs[authUserIndex].searchFinishedRequests();
+                    staffs[authUserIndex].displayAllFinishedRequests();
                     pharmacistsPanel();
                     break;
                 case 10:
@@ -1011,7 +1052,7 @@ namespace HospitalPharmacyManagement
                     pharmacistsPanel();
                     break;
                 default:
-
+                    userPresent = false;
                     authenticate();
                     break;
             }
@@ -1019,44 +1060,54 @@ namespace HospitalPharmacyManagement
         }
         internal static void medicalStaffPanel()
         {
+            customMessagePresent = false;
+            Program.clearScreen();
             ((MedicalStaff)staffs[authUserIndex]).notifFinishedAbortedRequest();
 
-            int action;
-            Console.ForegroundColor = ConsoleColor.Blue;
-            Console.WriteLine("\nSelect action\n[0]Send a request\n[1]See pending requests\n[2]Display all stock details\n[3]Search a pending request\n[4]Cancel request\n" +
-                "[5]Display all finished request details\n[6]Search a finished request\n[7]Log out");
-            action = inputInt(0, 7, 2);
+            var prompt = AnsiConsole.Prompt(
+                new SelectionPrompt<(string Label, int Key)>()
+                .Title("[green]SELECT ACTION[/]")
+                .UseConverter(choice => choice.Label)
+                .AddChoices(
+                    ("Send a request", 1),
+                    ("See pending requests", 2),
+                    ("Display all stock details",3),
+                    ("Search a pending request", 4),
+                    ("Cancel request", 5),
+                    ("Display all finished request details", 6),
+                    ("Log out", 0)
+                ).PageSize(7)
+            );
+            var (label, action) = prompt;
+
             switch (action)
             {
-                case 0:
+                case 1:
                     ((MedicalStaff)staffs[authUserIndex]).sendRequest();
                     medicalStaffPanel();
                     break;
-                case 1:
+                case 2:
                     ((MedicalStaff)staffs[authUserIndex]).displayAllPendingRequests();
                     medicalStaffPanel();
                     break;
-                case 2:
+                case 3:
                     staffs[authUserIndex].displayAllStocks();
                     medicalStaffPanel();
                     break;
-                case 3:
+                case 4:
                     ((MedicalStaff)staffs[authUserIndex]).searchPendingRequests();
                     medicalStaffPanel();
                     break;
-                case 4:
+                case 5:
                     ((MedicalStaff)staffs[authUserIndex]).cancelRequest();
                     medicalStaffPanel();
                     break;
-                case 5:
+                case 6:
                     ((MedicalStaff)staffs[authUserIndex]).displayAllFinishedRequests();
                     medicalStaffPanel();
                     break;
-                case 6:
-                    ((MedicalStaff)staffs[authUserIndex]).searchFinishedRequests();
-                    medicalStaffPanel();
-                    break;
                 default:
+                    userPresent = false;
                     authenticate();
                     break;
             }
@@ -1064,65 +1115,77 @@ namespace HospitalPharmacyManagement
         }
         internal static void administratorPanel()
         {
-            int action;
-            Console.ForegroundColor = ConsoleColor.Blue;
-            Console.WriteLine("\nSelect action\n[0]Create a user\n[1]Modify a user\n[2]Delete a user\n" +
-                "[3]Search a user\n[4]Display all user details\n[5]Display all pending request details\n[6]Search a pending request\n[7]Display all stock details\n[8]Search an item\n" +
-                "[9]Display all finished request details\n[10]Search a finished request\n[11]Log out");
-            action = inputInt(0, 12, 2);
+            customMessagePresent = false;
+            Program.clearScreen();
+            var prompt = AnsiConsole.Prompt(
+                new SelectionPrompt<(string Label, int Key)>()
+                .Title("[green]SELECT ACTION[/]")
+                .UseConverter(choice => choice.Label)
+                .AddChoices(
+                    ("Create a user", 1),
+                    ("Modify a user", 2),
+                    ("Delete a user", 3),
+                    ("Search a user", 4),
+                    ("Display all user details", 5),
+                    ("Display all pending request details", 6),
+                    ("Search a pending request", 7),
+                    ("Display all stock details", 8),
+                    ("Search an item", 9),
+                    ("Display all finished request details", 10),
+                    ("Log out", 0)
+                ).PageSize(11)
+            );
+            var (label, action) = prompt;
 
             switch (action)
             {
 
-                case 0:
+                case 1:
                     ((Administrator)staffs[authUserIndex]).createUser();
 
                     administratorPanel();
                     break;
-                case 1:
+                case 2:
                     ((Administrator)staffs[authUserIndex]).modifyUser();
 
                     administratorPanel();
                     break;
-                case 2:
+                case 3:
                     ((Administrator)staffs[authUserIndex]).deleteUser();
                     administratorPanel();
                     break;
-                case 3:
+                case 4:
                     ((Administrator)staffs[authUserIndex]).searchUser();
 
                     administratorPanel();
                     break;
-                case 4:
+                case 5:
                     ((Administrator)staffs[authUserIndex]).displayUsers();
 
                     administratorPanel();
                     break;
-                case 5:
+                case 6:
                     staffs[authUserIndex].displayAllPendingRequests();
                     administratorPanel();
                     break;
-                case 6:
+                case 7:
                     staffs[authUserIndex].searchPendingRequests();
                     administratorPanel();
                     break;
-                case 7:
+                case 8:
                     staffs[authUserIndex].displayAllStocks();
                     administratorPanel();
                     break;
-                case 8:
+                case 9:
                     staffs[authUserIndex].searchItem();
                     administratorPanel();
                     break;
-                case 9:
+                case 10:
                     staffs[authUserIndex].displayAllFinishedRequests();
                     administratorPanel();
                     break;
-                case 10:
-                    staffs[authUserIndex].searchFinishedRequests();
-                    administratorPanel();
-                    break;
                 default:
+                    administratorPresent = false;
                     authenticate();
                     break;
             }
@@ -1131,29 +1194,40 @@ namespace HospitalPharmacyManagement
         }
         internal static void mainAdministrationPanel()
         {
-            int action;
-            Console.ForegroundColor = ConsoleColor.Blue;
-            Console.WriteLine("\nSelect action\n[0]Modify main administrator\n[1]Modify an administrator\n[2]Display all administrator details\n[3]Log out");
-            action = inputInt(0, 3, 2);
-
+            customMessagePresent = false;
+            Program.clearScreen();
+            var prompt = AnsiConsole.Prompt(
+                new SelectionPrompt<(string Label, int Key)>()
+                .Title("[green]SELECT ACTION[/]")
+                .UseConverter(choice => choice.Label)
+                .AddChoices(
+                    ("Modify main administrator", 1),
+                    ("Modify an administrator", 2),
+                    ("Display all administrator details", 3),
+                    ("Log out", 0)
+                ).PageSize(4)
+            );
+            var (label, action) = prompt;
+            
             switch (action)
             {
 
-                case 0:
+                case 1:
                     ((MainAdministrator)staffs[0]).modifyMainAdministrator();
 
                     mainAdministrationPanel();
                     break;
-                case 1:
+                case 2:
                     ((MainAdministrator)staffs[0]).modifyAdministrator();
 
                     mainAdministrationPanel();
                     break;
-                case 2:
+                case 3:
                     ((MainAdministrator)staffs[0]).displayAllAdministratorDetails();
                     mainAdministrationPanel();
                     break;
                 default:
+                    mainAdministratorPresent = false;
                     initialize();
                     break;
             }
@@ -1161,48 +1235,154 @@ namespace HospitalPharmacyManagement
 
         internal static void guestUserPanel()
         {
-            int action;
-            Console.ForegroundColor = ConsoleColor.Blue;
-            Console.WriteLine("\nSelect action\n[0]Display all pharmacy products\n[1]Search an item\n[2]Search an item in other branches\n[3]Log out");
-            action = inputInt(0, 3, 2);
-
+            var prompt = AnsiConsole.Prompt(
+                new SelectionPrompt<(string Label, int Key)>()
+                .Title("[green]SELECT ACTION[/]")
+                .UseConverter(choice => choice.Label)
+                .AddChoices(
+                    ("Display all pharmacy products", 1),
+                    ("Search an item", 2),
+                    ("Search an item in other branches", 3),
+                    ("Log out", 0)
+                )
+            );
+            var (label, action) = prompt;
+            
+            Table table = new Table();
+            table.BorderColor(Color.HotPink);
             switch (action)
-            { 
-                case 0:
+            {
+                case 1:
                     if (Program.stocks.Count == 0)
                     {
                         Console.ForegroundColor = ConsoleColor.Red;
-                        Console.WriteLine("There are no stocks to display");
+                        Console.WriteLine("There are no stocks to display. Press any key to continue");
                     }
                     else
                     {
-                        Console.ForegroundColor = ConsoleColor.Green;
-                        Console.WriteLine("All pharmacy products\nItem | Quantity | Unit ");
-                        Console.ForegroundColor = ConsoleColor.Yellow;
+                        AnsiConsole.Status()
+                .Start("[MediumTurquoise]Fetching Items, please wait[/]", ctx =>
+                {
+                    table.Title("[green]All pharmacy products[/]").AddColumns("[green]Stock ID[/]", "[green]Item[/]", "[green]Quantity[/]", "[green]Unit[/]", "[green]Requires Prescription[/]");
                         for (int i = 0; i < Program.stocks.Count; i++)
                         {
-                            Console.WriteLine($"{Program.stocks[i].Item} | {Program.stocks[i].Quantity} | {Program.stocks[i].Unit}");
+                            table.AddRow($"[yellow]{Program.stocks[i].StockId}[/]", $"[yellow]{Program.stocks[i].Item}[/]", $"[yellow]{Program.stocks[i].Quantity}[/]", $"[yellow]{Program.stocks[i].Unit}[/]", $"[yellow]{(Program.stocks[i].ReqPrescription ? "Yes" : "No")}[/]");
                         }
+                });
+                        AnsiConsole.Write(table);
+                        AnsiConsole.MarkupLine("[blue]Press any key to continue[/]");
+                        
+
                     }
-                    guestUserPanel();
-                    break;
-                case 1:
-                    
+                    Console.ReadKey();
+                    clearScreen();
                     guestUserPanel();
                     break;
                 case 2:
-                    string tempItem;
+                    Console.ForegroundColor = ConsoleColor.Green;
+                    Console.WriteLine("Searching for an item\n");
+                    string tempItem = "";
+                    bool isExist = false;
+                    int stockIndex = 0;
+                    List<int> similarItemsIndex = new List<int> { };
+
+                    if (Program.stocks.Count == 0)
+                    {
+                        Console.ForegroundColor = ConsoleColor.Red;
+                        Console.WriteLine("There are no stocks to display. Press any key to continue");
+                        
+                    }
+                    else
+                    {
+                        tempItem = AnsiConsole.Prompt(new TextPrompt<string>("[blue]Enter item name or stock ID:[/]"));
+
+                        table.AddColumns("[green]Stock ID[/]", "[green]Item[/]", "[green]Quantity[/]", "[green]Unit[/]", "[green]Requires Prescription[/]");
+                        AnsiConsole.Status()
+                .Start("[MediumTurquoise]Searching Items, please wait[/]", ctx =>
+                {
+                    //by ID
+                    for (int i = 0; i < Program.stocks.Count; i++)
+                    {
+                        if (Program.stocks[i].verifyId(tempItem))
+                        {
+                            isExist = true;
+                            stockIndex = i;
+                            break;
+                        }
+
+                    }
+                    if (isExist)
+                    {
+
+                        table.Title("[green]Item with exact stock ID[/]");
+                        table.AddRow($"[yellow]{Program.stocks[stockIndex].StockId}[/]", $"[yellow]{Program.stocks[stockIndex].Item}[/]", $"[yellow]{Program.stocks[stockIndex].Quantity}[/]", $"[yellow]{Program.stocks[stockIndex].Unit}[/]", $"[yellow]{(Program.stocks[stockIndex].ReqPrescription ? "Yes" : "No")}[/]");
+
+                    }
+
+                    if (!isExist)
+                    {
+                        //by similarity
+                        for (int i = 0; i < Program.stocks.Count; i++)
+                        {
+                            if (i == stockIndex)
+                            {
+                                continue;
+                            }
+                            if (Program.stocks[i].Item.Contains(tempItem, StringComparison.OrdinalIgnoreCase))
+                            {
+                                similarItemsIndex.Add(i);
+                            }
+
+
+                        }
+                    }
+                    if (similarItemsIndex.Count != 0)
+                    {
+                        table.Title("[green]Similar items[/]");
+                        foreach (int index in similarItemsIndex)
+                        {
+                            table.AddRow($"[yellow]{Program.stocks[index].StockId}[/]", $"[yellow]{Program.stocks[index].Item}[/]", $"[yellow]{Program.stocks[index].Quantity}[/]", $"[yellow]{Program.stocks[index].Unit}[/]", $"[yellow]{(Program.stocks[index].ReqPrescription ? "Yes" : "No")}[/]");
+
+
+                        }
+                    }
+                });
+
+                        //Item not found
+                        if (similarItemsIndex.Count == 0 && !isExist)
+                        {
+                            Console.ForegroundColor = ConsoleColor.Red;
+                            Console.WriteLine("Item not found. Press any key to continue");
+                        }
+                        else
+                        {
+                            AnsiConsole.Write(table);
+                            AnsiConsole.MarkupLine("[blue]Press any key to continue[/]");
+                        }
+
+
+                    }
+                    
+                    Console.ReadKey();
+                    clearScreen();
+                    guestUserPanel();
+                    break;
+                case 3:
+                    Console.ForegroundColor = ConsoleColor.Green;
+                    Console.WriteLine("Searching for an item in other branches\n");
+                    string tempItem2;
                     List<string> similarItemsName = new List<string> { };
                     List<double> similarItemsQuantity = new List<double> { };
                     List<string> similarItemsBranch = new List<string> { };
                     List<string> similarItemsUnit = new List<string> { };
+                    List<bool> similarItemsPres = new List<bool> { };
 
-                    Console.ForegroundColor = ConsoleColor.Blue;
-                    Console.WriteLine("Enter name of item");
-                    tempItem = Program.inputMandatoryText();
+                    tempItem2 = AnsiConsole.Prompt(new TextPrompt<string>("[blue]Enter name of item:[/]"));
 
-                    Console.ForegroundColor = ConsoleColor.Green;
-                    Console.WriteLine("Searching item in other branches");
+                    AnsiConsole.Status()
+                .Start("[MediumTurquoise]Searching item in other branches, please wait[/]", ctx =>
+                {
+
                     for (int i = 0; i < Program.branchesName.Count; i++)
                     {
                         if (Program.currentBranchIndex == i)
@@ -1223,13 +1403,14 @@ namespace HospitalPharmacyManagement
                                 string item = csv.GetField<string>("Item");
                                 double quantity = csv.GetField<double>("Quantity");
                                 string unit = csv.GetField<string>("Unit");
-
-                                if (item.Contains(tempItem, StringComparison.OrdinalIgnoreCase))
+                                bool pres = csv.GetField<bool>("ReqPrescription");
+                                if (item.Contains(tempItem2, StringComparison.OrdinalIgnoreCase))
                                 {
                                     similarItemsName.Add(item);
                                     similarItemsQuantity.Add(quantity);
                                     similarItemsBranch.Add(Program.branchesName[i]);
                                     similarItemsUnit.Add(unit);
+                                    similarItemsPres.Add(pres);
                                 }
 
 
@@ -1239,26 +1420,35 @@ namespace HospitalPharmacyManagement
 
                     }
 
+                    table.Title("[green]Similar items in other branches[/]");
+                    table.AddColumns("[green]Item[/]", "[green]Quantity[/]", "[green]Unit[/]", "[green]Requires Prescription[/]", "[green]Branch[/]");
+
+
+                    for (int i = 0; i < similarItemsName.Count; i++)
+                    {
+                        table.AddRow($"[yellow]{similarItemsName[i]}[/]", $"[yellow]{similarItemsQuantity[i]}[/]", $"[yellow]{similarItemsUnit[i]}[/]", $"{(similarItemsPres[i] ? "Yes" : "No")}", $"[yellow]{similarItemsBranch[i]}[/]");
+
+                    }
+
+                });
                     if (similarItemsName.Count == 0)
                     {
                         Console.ForegroundColor = ConsoleColor.Red;
-                        Console.WriteLine("Item not found in other branches");
+                        Console.WriteLine("Item not found in other branches. Press any key to continue");
                     }
                     else
                     {
-                        Console.ForegroundColor = ConsoleColor.Green;
-                        Console.WriteLine("Similar items\nItem | Quantity | Unit | Branch");
-                        Console.ForegroundColor = ConsoleColor.Yellow;
-                        for (int i = 0; i < similarItemsName.Count; i++)
-                        {
-                            Console.WriteLine($"{similarItemsName[i]} | {similarItemsQuantity[i]} | {similarItemsUnit[i]} |{similarItemsBranch[i]}");
-                        }
+                        AnsiConsole.Write(table);
+                        AnsiConsole.MarkupLine("[blue]Press any key to continue[/]");
+
                     }
+                    Console.ReadKey();
+                    clearScreen();
                     Program.currentBranchPath = Program.branchesPath[Program.currentBranchIndex];
                     guestUserPanel();
                     break;
                 default:
-
+                    guestUserPresent = false;
                     authenticate();
                     break;
             }
@@ -1277,32 +1467,50 @@ namespace HospitalPharmacyManagement
             Console.ForegroundColor = ConsoleColor.Green;
             Console.Write("Version 1.0");
             Console.ForegroundColor = ConsoleColor.Yellow;
-            Console.WriteLine("\t\t\t\t\t\t\t||\n==================================================================\n");
+            Console.WriteLine("\t\t\t\t\t\t\t||\n==================================================================");
+            Console.ForegroundColor = ConsoleColor.Green;
+            if (branchPresent)
+            {
+                Console.WriteLine($"[{branchesName[currentBranchIndex]}]");
+            }
+            if(mainAdministratorPresent)
+            {
+                Console.WriteLine("LOGGED IN AS MAIN ADMINISTRATOR");
+                Console.ForegroundColor = ConsoleColor.Yellow;
+                Console.WriteLine($"Hello, {staffs[0].Name}");
+            }
+            if (administratorPresent)
+            {
+                Console.WriteLine("LOGGED IN AS ADMINISTRATOR");
+                Console.ForegroundColor = ConsoleColor.Yellow;
+                Console.WriteLine($"Welcome, {staffs[authUserIndex].Name}");
+            }
+            if (guestUserPresent)
+            {
+                Console.WriteLine("LOGGED IN AS GUEST USER");
+            }
+            if (userPresent)
+            {
+                Console.ForegroundColor = ConsoleColor.Green;
+                Console.WriteLine("LOGGED IN");
+                Console.ForegroundColor = ConsoleColor.Yellow;
+                Console.WriteLine($"Username: {staffs[authUserIndex].Username}");
+                Console.WriteLine($"Account Type: {(staffs[authUserIndex].IsPharmacist ? "Pharmacist" : "Medical Staff")}");
+                Console.WriteLine($"Name: {staffs[authUserIndex].Name}");
+            }
+            if (customMessagePresent)
+            {
+                Console.ForegroundColor= ConsoleColor.Green;
+                Console.WriteLine($"\n{customMessage}");
+            }
+            Console.WriteLine();
 
         }
-
-        //Request change methods
-        //methods used for changing details of certain requests when admin modified a user
-        internal static void changeRequestsUser(bool isAdmin, string username, string name)
+        internal static void clearScreen()
         {
-            if (isAdmin)
-            {
-                for (int i = 0; i < pendingRequests.Count; i++)
-                {
-                    if (pendingRequests[i].verifyUser(username))
-                    {
-                        pendingRequests[i].Name = name;
-                    }
-                }
-
-                for (int i = 0; i < notifFinishedRequests.Count; i++)
-                {
-                    if (notifFinishedRequests[i].verifyUser(username))
-                    {
-                        notifFinishedRequests[i].Name = name;
-                    }
-                }
-            }
+            AnsiConsole.Clear();
+            Console.Clear();
+            displayHeader();
         }
 
 
@@ -1323,100 +1531,75 @@ namespace HospitalPharmacyManagement
             switch (boCon)
             {
                 case 0: //with min
-                    while (true)
-                    {
+                    
                         try
                         {
-                            Console.ForegroundColor = ConsoleColor.White;
-                            Console.Write("->"); val = double.Parse(Console.ReadLine());
+                        Console.ForegroundColor = ConsoleColor.White;
+                        val = double.Parse(Console.ReadLine());
                             if (val < min)
                             {
-                                Console.ForegroundColor = ConsoleColor.Red;
-                                Console.WriteLine("Invalid value, try again.");
-                                continue;
+                            return -1;
                             }
-                            else
-                            {
-                                break;
-                            }
+                            
                         }
                         catch (Exception e)
                         {
-                            Console.ForegroundColor = ConsoleColor.Red;
-                            Console.WriteLine("Invalid value, try again.");
+                        return -1;
                         }
 
-                    }
+                    
                     break;
                 case 1: //with max
-                    while (true)
-                    {
+                    
                         try
                         {
-                            Console.ForegroundColor = ConsoleColor.White;
-                            Console.Write("->"); val = double.Parse(Console.ReadLine());
+                        Console.ForegroundColor = ConsoleColor.White;
+                        val = double.Parse(Console.ReadLine());
                             if (val > max)
                             {
-                                Console.ForegroundColor = ConsoleColor.Red;
-                                Console.WriteLine("Invalid value, try again.");
-                                continue;
+                            return -1;
                             }
-                            else
-                            {
-                                break;
-                            }
+                            
                         }
                         catch (Exception e)
                         {
-                            Console.ForegroundColor = ConsoleColor.Red;
-                            Console.WriteLine("Invalid value, try again.");
+                        return -1;
                         }
 
-                    }
+                    
                     break;
                 case 2: //with min and max
-                    while (true)
-                    {
+                    
                         try
                         {
-                            Console.ForegroundColor = ConsoleColor.White;
-                            Console.Write("->"); val = double.Parse(Console.ReadLine());
+                        Console.ForegroundColor = ConsoleColor.White;
+                        val = double.Parse(Console.ReadLine());
                             if (val < min || val > max)
                             {
-                                Console.ForegroundColor = ConsoleColor.Red;
-                                Console.WriteLine("Invalid value, try again.");
-                                continue;
-                            }
-                            else
-                            {
-                                break;
+                                return -1;
                             }
                         }
                         catch (Exception e)
                         {
-                            Console.ForegroundColor = ConsoleColor.Red;
-                            Console.WriteLine("Invalid value, try again.");
-                        }
-
+                        return -1;
                     }
+
+                    
                     break;
                 default:
-                    while (true)
-                    {
+                    
                         try
                         {
                             Console.ForegroundColor = ConsoleColor.White;
-                            Console.Write("->"); val = double.Parse(Console.ReadLine());
-                            break;
-
+                            val = double.Parse(Console.ReadLine());
+                            
                         }
                         catch (Exception e)
                         {
-                            Console.ForegroundColor = ConsoleColor.Red;
-                            Console.WriteLine("Invalid value, try again.");
+                            return -1;
                         }
 
-                    }
+                    
 
                     break;
 
@@ -1441,151 +1624,83 @@ namespace HospitalPharmacyManagement
             switch (boCon)
             {
                 case 0: //with min
-                    while (true)
+
+                    try
                     {
-                        try
+                        Console.ForegroundColor = ConsoleColor.White;
+                        val = int.Parse(Console.ReadLine());
+                        if (val < min)
                         {
-                            Console.ForegroundColor = ConsoleColor.White;
-                            Console.Write("->"); val = int.Parse(Console.ReadLine());
-                            if (val < min)
-                            {
-                                Console.ForegroundColor = ConsoleColor.Red;
-                                Console.WriteLine("Invalid value, try again.");
-                                continue;
-                            }
-                            else
-                            {
-                                break;
-                            }
-                        }
-                        catch (Exception e)
-                        {
-                            Console.ForegroundColor = ConsoleColor.Red;
-                            Console.WriteLine("Invalid value, try again.");
+                            return -1;
                         }
 
                     }
+                    catch (Exception e)
+                    {
+                        return -1;
+                    }
+
+
                     break;
                 case 1: //with max
-                    while (true)
+
+                    try
                     {
-                        try
+                        Console.ForegroundColor = ConsoleColor.White;
+                        val = int.Parse(Console.ReadLine());
+                        if (val > max)
                         {
-                            Console.ForegroundColor = ConsoleColor.White;
-                            Console.Write("->"); val = int.Parse(Console.ReadLine());
-                            if (val > max)
-                            {
-                                Console.ForegroundColor = ConsoleColor.Red;
-                                Console.WriteLine("Invalid value, try again.");
-                                continue;
-                            }
-                            else
-                            {
-                                break;
-                            }
-                        }
-                        catch (Exception e)
-                        {
-                            Console.ForegroundColor = ConsoleColor.Red;
-                            Console.WriteLine("Invalid value, try again.");
+                            return -1;
                         }
 
                     }
+                    catch (Exception e)
+                    {
+                        return -1;
+                    }
+
+
                     break;
                 case 2: //with min and max
-                    while (true)
-                    {
-                        try
-                        {
-                            Console.ForegroundColor = ConsoleColor.White;
-                            Console.Write("->"); val = int.Parse(Console.ReadLine());
-                            if (val < min || val > max)
-                            {
-                                Console.ForegroundColor = ConsoleColor.Red;
-                                Console.WriteLine("Invalid value, try again.");
-                                continue;
-                            }
-                            else
-                            {
-                                break;
-                            }
-                        }
-                        catch (Exception e)
-                        {
-                            Console.ForegroundColor = ConsoleColor.Red;
-                            Console.WriteLine("Invalid value, try again.");
-                        }
 
+                    try
+                    {
+                        Console.ForegroundColor = ConsoleColor.White;
+                        val = int.Parse(Console.ReadLine());
+                        if (val < min || val > max)
+                        {
+                            return -1;
+                        }
                     }
+                    catch (Exception e)
+                    {
+                        return -1;
+                    }
+
+
                     break;
                 default:
-                    while (true)
-                    {
-                        try
-                        {
-                            Console.ForegroundColor = ConsoleColor.White;
-                            Console.Write("->"); val = int.Parse(Console.ReadLine());
-                            break;
 
-                        }
-                        catch (Exception e)
-                        {
-                            Console.ForegroundColor = ConsoleColor.Red;
-                            Console.WriteLine("Invalid value, try again.");
-                        }
+                    try
+                    {
+                        Console.ForegroundColor = ConsoleColor.White;
+                        val = int.Parse(Console.ReadLine());
 
                     }
+                    catch (Exception e)
+                    {
+                        return -1;
+                    }
+
+
 
                     break;
+
             }
 
             return val;
         }
 
-        internal static string inputPassword()
-        {
-            string pass = "";
-            ConsoleKeyInfo key;
-
-            do
-            {
-                key = Console.ReadKey(intercept: true);
-
-                if (key.Key == ConsoleKey.Backspace && pass.Length > 0)
-                {
-                    pass = pass.Substring(0, pass.Length - 1);
-                    Console.Write("\b \b");
-                }
-                else if (key.Key != ConsoleKey.Enter && key.Key != ConsoleKey.Backspace)
-                {
-                    pass += key.KeyChar;
-                    Console.Write("*");
-                }
-            }
-            while (key.Key != ConsoleKey.Enter);
-
-            return pass;
-        }
-
-        internal static string inputMandatoryText()
-        {
-            string text = "";
-
-            while (true)
-            {
-                Console.ForegroundColor = ConsoleColor.White;
-                Console.Write("->");
-                text = Console.ReadLine();
-                if (!String.IsNullOrWhiteSpace(text))
-                {
-                    break;
-                }
-                Console.ForegroundColor = ConsoleColor.Red;
-                Console.WriteLine("This field should not be empty");
-            }
-
-            return text;
-        }
     }
 
 

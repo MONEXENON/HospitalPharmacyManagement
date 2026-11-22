@@ -19,8 +19,7 @@
         "runtime": {
           "lib/net9.0/CsvHelper.dll": {
             "assemblyVersion": "33.0.0.0",
-            "fileVersion": "33.1.0.26",
-            "localPath": "CsvHelper.dll"
+            "fileVersion": "33.1.0.26"
           }
         }
       },
@@ -31,8 +30,7 @@
         "runtime": {
           "lib/net10.0/Spectre.Console.dll": {
             "assemblyVersion": "0.0.0.0",
-            "fileVersion": "0.57.2.0",
-            "localPath": "Spectre.Console.dll"
+            "fileVersion": "0.57.2.0"
           }
         }
       },
@@ -40,8 +38,7 @@
         "runtime": {
           "lib/net10.0/Spectre.Console.Ansi.dll": {
             "assemblyVersion": "0.0.0.0",
-            "fileVersion": "0.57.2.0",
-            "localPath": "Spectre.Console.Ansi.dll"
+            "fileVersion": "0.57.2.0"
           }
         }
       }

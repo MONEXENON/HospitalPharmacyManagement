@@ -1,1 +1,6 @@
 StockId,Item,Quantity,Unit,Shelf,HasExpiration,Expiration,ReqPrescription
+stk0,AntiBiotic,0,packs,B4,True,12/02/2026,True
+stk1,Face masks,111,bags,F4,False,12/02/2026,False
+stk2,BioFlu,123,flash,F1,True,12/25/2026,False
+stk3,Paracetamol,100,pieces,F4,True,12/31/2026,True
+stk4,KolAid,2000,box,F4,False,11/22/2026,False

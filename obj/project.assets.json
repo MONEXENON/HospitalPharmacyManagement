@@ -123,19 +123,19 @@
     ]
   },
   "packageFolders": {
-    "C:\\Users\\USER\\.nuget\\packages\\": {}
+    "C:\\Users\\Reymund\\.nuget\\packages\\": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\USER\\Desktop\\HospitalPharmacyManagement\\HospitalPharmacyManagement.csproj",
+      "projectUniqueName": "C:\\Users\\Reymund\\source\\repos\\HospitalPharmacyManagement\\HospitalPharmacyManagement.csproj",
       "projectName": "HospitalPharmacyManagement",
-      "projectPath": "C:\\Users\\USER\\Desktop\\HospitalPharmacyManagement\\HospitalPharmacyManagement.csproj",
-      "packagesPath": "C:\\Users\\USER\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\USER\\Desktop\\HospitalPharmacyManagement\\obj\\",
+      "projectPath": "C:\\Users\\Reymund\\source\\repos\\HospitalPharmacyManagement\\HospitalPharmacyManagement.csproj",
+      "packagesPath": "C:\\Users\\Reymund\\.nuget\\packages\\",
+      "outputPath": "C:\\Users\\Reymund\\source\\repos\\HospitalPharmacyManagement\\obj\\",
       "projectStyle": "PackageReference",
       "configFilePaths": [
-        "C:\\Users\\USER\\AppData\\Roaming\\NuGet\\NuGet.Config",
+        "C:\\Users\\Reymund\\AppData\\Roaming\\NuGet\\NuGet.Config",
         "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
       ],
       "originalTargetFrameworks": [
@@ -162,7 +162,7 @@
         "auditLevel": "low",
         "auditMode": "all"
       },
-      "SdkAnalysisLevel": "11.0.100"
+      "SdkAnalysisLevel": "10.0.400"
     },
     "frameworks": {
       "net10.0": {
@@ -194,7 +194,7 @@
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\11.0.100/PortableRuntimeIdentifierGraph.json",
+        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.401/PortableRuntimeIdentifierGraph.json",
         "packagesToPrune": {
           "Microsoft.CSharp": "(,4.7.32767]",
           "Microsoft.VisualBasic": "(,10.4.32767]",

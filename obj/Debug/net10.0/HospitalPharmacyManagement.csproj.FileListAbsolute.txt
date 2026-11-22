@@ -73,3 +73,5 @@ C:\Users\USER\Desktop\HospitalPharmacyManagement\obj\Debug\net10.0\HospitalPharm
 C:\Users\USER\Desktop\HospitalPharmacyManagement\obj\Debug\net10.0\ref\HospitalPharmacyManagement.dll
 C:\Users\USER\Desktop\HospitalPharmacyManagement\bin\Debug\net10.0\Spectre.Console.dll
 C:\Users\USER\Desktop\HospitalPharmacyManagement\bin\Debug\net10.0\Spectre.Console.Ansi.dll
+C:\Users\Reymund\source\repos\HospitalPharmacyManagement\bin\Debug\net10.0\Spectre.Console.dll
+C:\Users\Reymund\source\repos\HospitalPharmacyManagement\bin\Debug\net10.0\Spectre.Console.Ansi.dll

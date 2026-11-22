@@ -1,2 +1,6 @@
 UserName,Name,Password,IsPharmacist
-
+usr0,wowers,asd,True
+usr1,Sebastian,asd,False
+usr2,Kyle,ok,True
+usr3,wowza,kol,False
+usr4,asd,aa,False

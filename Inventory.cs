@@ -224,6 +224,12 @@ namespace HospitalPharmacyManagement
 
             this.unit = unit;
         }
+
+        internal void modifyShelf(string shelf)
+        {
+
+            this.shelf = shelf;
+        }
         internal void modifyQuantity(double modValue)
         {
             this.quantity += modValue;

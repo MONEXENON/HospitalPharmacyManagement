@@ -1,17 +1,25 @@
 {
   "Version": 1,
-  "WorkspaceRootPath": "C:\\Users\\USER\\Desktop\\HospitalPharmacyManagement\\",
+  "WorkspaceRootPath": "C:\\Users\\Reymund\\source\\repos\\HospitalPharmacyManagement\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{A6DE7055-1561-51A4-51D3-4E98476E027D}|HospitalPharmacyManagement.csproj|c:\\users\\user\\desktop\\hospitalpharmacymanagement\\users.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{A6DE7055-1561-51A4-51D3-4E98476E027D}|HospitalPharmacyManagement.csproj|solutionrelative:users.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:2:0:{A6DE7055-1561-51A4-51D3-4E98476E027D}|HospitalPharmacyManagement.csproj|c:\\users\\reymund\\source\\repos\\hospitalpharmacymanagement\\users.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:2:0:{A6DE7055-1561-51A4-51D3-4E98476E027D}|HospitalPharmacyManagement.csproj|solutionrelative:users.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{A6DE7055-1561-51A4-51D3-4E98476E027D}|HospitalPharmacyManagement.csproj|c:\\users\\user\\desktop\\hospitalpharmacymanagement\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{A6DE7055-1561-51A4-51D3-4E98476E027D}|HospitalPharmacyManagement.csproj|solutionrelative:program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:1:0:{A6DE7055-1561-51A4-51D3-4E98476E027D}|HospitalPharmacyManagement.csproj|c:\\users\\reymund\\source\\repos\\hospitalpharmacymanagement\\users.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:1:0:{A6DE7055-1561-51A4-51D3-4E98476E027D}|HospitalPharmacyManagement.csproj|solutionrelative:users.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{A6DE7055-1561-51A4-51D3-4E98476E027D}|HospitalPharmacyManagement.csproj|c:\\users\\user\\desktop\\hospitalpharmacymanagement\\inventory.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "AbsoluteMoniker": "D:2:0:{A6DE7055-1561-51A4-51D3-4E98476E027D}|HospitalPharmacyManagement.csproj|c:\\users\\reymund\\source\\repos\\hospitalpharmacymanagement\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:2:0:{A6DE7055-1561-51A4-51D3-4E98476E027D}|HospitalPharmacyManagement.csproj|solutionrelative:program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:1:0:{A6DE7055-1561-51A4-51D3-4E98476E027D}|HospitalPharmacyManagement.csproj|c:\\users\\reymund\\source\\repos\\hospitalpharmacymanagement\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:1:0:{A6DE7055-1561-51A4-51D3-4E98476E027D}|HospitalPharmacyManagement.csproj|solutionrelative:program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A6DE7055-1561-51A4-51D3-4E98476E027D}|HospitalPharmacyManagement.csproj|c:\\users\\reymund\\source\\repos\\hospitalpharmacymanagement\\inventory.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{A6DE7055-1561-51A4-51D3-4E98476E027D}|HospitalPharmacyManagement.csproj|solutionrelative:inventory.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     }
   ],
@@ -26,45 +34,89 @@
           "Children": [
             {
               "$type": "Document",
-              "DocumentIndex": 2,
+              "DocumentIndex": 4,
               "Title": "Inventory.cs",
-              "DocumentMoniker": "C:\\Users\\USER\\Desktop\\HospitalPharmacyManagement\\Inventory.cs",
+              "DocumentMoniker": "C:\\Users\\Reymund\\source\\repos\\HospitalPharmacyManagement\\Inventory.cs",
               "RelativeDocumentMoniker": "Inventory.cs",
-              "ToolTip": "C:\\Users\\USER\\Desktop\\HospitalPharmacyManagement\\Inventory.cs",
+              "ToolTip": "C:\\Users\\Reymund\\source\\repos\\HospitalPharmacyManagement\\Inventory.cs",
               "RelativeToolTip": "Inventory.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAALMAAAAQAAAAAAAAAA==",
+              "ViewState": "AgIAANMAAAAAAAAAAAAowN0AAAAtAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-11-12T08:28:24.519Z",
-              "EditorCaption": "",
-              "OwnerCaption": "%2"
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 1,
+              "DocumentIndex": 3,
               "Title": "Program.cs",
-              "DocumentMoniker": "C:\\Users\\USER\\Desktop\\HospitalPharmacyManagement\\Program.cs",
+              "DocumentMoniker": "C:\\Users\\Reymund\\source\\repos\\HospitalPharmacyManagement\\Program.cs",
               "RelativeDocumentMoniker": "Program.cs",
-              "ToolTip": "C:\\Users\\USER\\Desktop\\HospitalPharmacyManagement\\Program.cs",
+              "ToolTip": "C:\\Users\\Reymund\\source\\repos\\HospitalPharmacyManagement\\Program.cs",
               "RelativeToolTip": "Program.cs",
-              "ViewState": "AgIAABsBAAAAAAAAAAAgwBEDAAAAAAAAAAAAAA==",
+              "ViewState": "AgIAANMDAAAAAAAAAAAowLcEAAAcAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-11-12T08:25:26.121Z",
-              "EditorCaption": "",
-              "OwnerCaption": "%2"
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
               "DocumentIndex": 0,
               "Title": "Users.cs",
-              "DocumentMoniker": "C:\\Users\\USER\\Desktop\\HospitalPharmacyManagement\\Users.cs",
+              "DocumentMoniker": "C:\\Users\\Reymund\\source\\repos\\HospitalPharmacyManagement\\Users.cs",
               "RelativeDocumentMoniker": "Users.cs",
-              "ToolTip": "C:\\Users\\USER\\Desktop\\HospitalPharmacyManagement\\Users.cs",
+              "ToolTip": "C:\\Users\\Reymund\\source\\repos\\HospitalPharmacyManagement\\Users.cs",
               "RelativeToolTip": "Users.cs",
-              "ViewState": "AgIAADoDAAAAAAAAAAAkwOMEAAANAAAAAAAAAA==",
+              "ViewState": "AgIAAMQFAAAAAAAAAAAAwEcGAABKAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-22T07:05:52.623Z",
+              "EditorCaption": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "FloatingWindowState": {
+        "Id": "b0e647dd-ea49-4cf7-8c1c-774a8203eb80",
+        "Display": 1,
+        "X": -94,
+        "Y": 306,
+        "Width": 1552,
+        "Height": 866,
+        "WindowState": 2
+      },
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 1,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "Program.cs",
+              "DocumentMoniker": "C:\\Users\\Reymund\\source\\repos\\HospitalPharmacyManagement\\Program.cs",
+              "RelativeDocumentMoniker": "Program.cs",
+              "ToolTip": "C:\\Users\\Reymund\\source\\repos\\HospitalPharmacyManagement\\Program.cs",
+              "RelativeToolTip": "Program.cs",
+              "ViewState": "AgIAAEAEAAAAAAAAAAAcwKYGAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-21T09:50:39.138Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "Users.cs",
+              "DocumentMoniker": "C:\\Users\\Reymund\\source\\repos\\HospitalPharmacyManagement\\Users.cs",
+              "RelativeDocumentMoniker": "Users.cs",
+              "ToolTip": "C:\\Users\\Reymund\\source\\repos\\HospitalPharmacyManagement\\Users.cs",
+              "RelativeToolTip": "Users.cs",
+              "ViewState": "AgIAALUAAAAAAAAAAAAiwDMBAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-10-28T10:22:40.374Z",
-              "EditorCaption": "",
-              "OwnerCaption": "%2"
+              "EditorCaption": ""
             }
           ]
         }
