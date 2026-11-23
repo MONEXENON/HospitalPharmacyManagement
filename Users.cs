@@ -631,77 +631,107 @@ $"[yellow]{tempRoom}[/]"
 
         internal void notifFinishedAbortedRequest()
         {
-            //finished requests
+            Table table = new Table().BorderColor(Color.HotPink).Title("[green]Recently Finished Requests[/]").AddColumns(
+"[green]Request ID[/]",
+"[green]Username[/]",
+"[green]Name[/]",
+"[green]Stock ID[/]",
+"[green]Item[/]",
+"[green]Quantity[/]",
+"[green]Unit[/]",
+"[green]Room[/]",
+"[green]Date (MM:DD:YYYY) and Time Requested[/]",
+"[green]Status[/]",
+"[green]Pharmacist Name[/]",
+"[green]Pharmacist Username[/]",
+"[green]Date (MM:DD:YYYY) and Time Completed[/]"
+);
+
             bool isExist1 = false;
-            for (int i = 0; i < Program.notifFinishedRequests.Count; i++)
+            AnsiConsole.Status()
+            .Start("[MediumTurquoise]Checking for finished requests, please wait[/]", ctx =>
             {
-                if (Program.notifFinishedRequests[i].verifyUser(this.username))
-                {
-                    isExist1 = true;
-                    break;
-                }
-            }
-            if (isExist1)
-            {
-                Console.ForegroundColor = ConsoleColor.Green;
-                Console.WriteLine("\nRecently finished request\nRequest ID | Username | Name | Item | Stock ID | Quantity | Unit | Room | Date (MM:DD:YYYY) and Time Requested | Status | Pharmacist Name | Date (MM:DD:YYYY) and Time Completed");
-                Console.ForegroundColor = ConsoleColor.Yellow;
                 for (int i = 0; i < Program.notifFinishedRequests.Count; i++)
                 {
                     if (Program.notifFinishedRequests[i].verifyUser(this.Username))
                     {
-                        Console.WriteLine($"{Program.notifFinishedRequests[i].ReqId} | {Program.notifFinishedRequests[i].Username} | " +
-                            $"{Program.notifFinishedRequests[i].Name} | {Program.notifFinishedRequests[i].StkId} | {Program.notifFinishedRequests[i].ItemRequest} " +
-                            $"| {Program.notifFinishedRequests[i].Quantity} | {Program.notifFinishedRequests[i].QuantityUnit} | {Program.notifFinishedRequests[i].Room} " +
-                            $"| {Program.notifFinishedRequests[i].TimeRequested} | {(Program.notifFinishedRequests[i].IsAccepted ? "Approved" : "Rejected")} | {Program.notifFinishedRequests[i].PharmaName} | " +
-                            $"{Program.notifFinishedRequests[i].TimeCompleted}");
+                        isExist1 = true;
+                        table.AddRow(
+    $"[yellow]{Program.notifFinishedRequests[i].ReqId}[/]",
+    $"[yellow]{Program.notifFinishedRequests[i].Username}[/]",
+    $"[yellow]{Program.notifFinishedRequests[i].Name}[/]",
+    $"[yellow]{Program.notifFinishedRequests[i].StkId}[/]",
+    $"[yellow]{Program.notifFinishedRequests[i].ItemRequest}[/]",
+    $"[yellow]{Program.notifFinishedRequests[i].Quantity}[/]",
+    $"[yellow]{Program.notifFinishedRequests[i].QuantityUnit}[/]",
+    $"[yellow]{Program.notifFinishedRequests[i].Room}[/]",
+    $"[yellow]{Program.notifFinishedRequests[i].TimeRequested}[/]",
+    $"[yellow]{(Program.notifFinishedRequests[i].IsAccepted ? "Approved" : "Rejected")}[/]",
+    $"[yellow]{Program.notifFinishedRequests[i].PharmaName}[/]",
+    $"[yellow]{Program.notifFinishedRequests[i].PharmaUsername}[/]",
+    $"[yellow]{Program.notifFinishedRequests[i].TimeCompleted}[/]"
+    );
                         Program.finishedRequests.Add(Program.notifFinishedRequests[i]);
-
-                        Console.WriteLine("\n");
                     }
                 }
                 Program.notifFinishedRequests.RemoveAll(obj => obj.verifyUser(this.Username));
-
-            }
-
-            //aborted requests
-            bool isExist2 = false;
-            for (int i = 0; i < Program.notifAbortedRequests.Count; i++)
+            });
+            if (table.Rows.Count != 0)
             {
-                if (Program.notifAbortedRequests[i].verifyUser(this.username))
+                AnsiConsole.Write(table);
+                AnsiConsole.MarkupLine("[blue]Press any key to continue[/]");
+                Console.ReadKey();
+                table.Rows.Clear();
+                Program.clearScreen();
+            }
+            table.Title("[red]WARNING: Aborted Requests[/]");
+            bool isExist2 = false;
+            AnsiConsole.Status()
+            .Start("[MediumTurquoise]Checking for aborted requests, please wait[/]", ctx =>
+            {
+                for (int i = 0; i < Program.notifAbortedRequests.Count; i++)
+            {
+                if (Program.notifAbortedRequests[i].verifyUser(this.Username))
                 {
                     isExist2 = true;
-                    break;
+                    table.AddRow(
+$"[yellow]{Program.notifAbortedRequests[i].ReqId}[/]",
+$"[yellow]{Program.notifAbortedRequests[i].Username}[/]",
+$"[yellow]{Program.notifAbortedRequests[i].Name}[/]",
+$"[yellow]{Program.notifAbortedRequests[i].StkId}[/]",
+$"[yellow]{Program.notifAbortedRequests[i].ItemRequest}[/]",
+$"[yellow]{Program.notifAbortedRequests[i].Quantity}[/]",
+$"[yellow]{Program.notifAbortedRequests[i].QuantityUnit}[/]",
+$"[yellow]{Program.notifAbortedRequests[i].Room}[/]",
+$"[yellow]{Program.notifAbortedRequests[i].TimeRequested}[/]",
+$"[yellow]{(Program.notifAbortedRequests[i].IsAccepted ? "Approved" : "Rejected")}[/]",
+$"[yellow]{Program.notifAbortedRequests[i].PharmaName}[/]",
+$"[yellow]{Program.notifAbortedRequests[i].PharmaUsername}[/]",
+$"[yellow]{Program.notifAbortedRequests[i].TimeCompleted}[/]"
+);
+                    Program.finishedRequests.Add(Program.notifAbortedRequests[i]);
+
                 }
+
             }
-            if (isExist2)
+            Program.notifAbortedRequests.RemoveAll(obj => obj.verifyUser(this.Username));
+        });
+            if (table.Rows.Count != 0)
             {
-                Console.ForegroundColor = ConsoleColor.Red;
-                Console.WriteLine("\nRecently aborted request\nRequest ID | Username | Name | Item | Stock ID | Quantity | Unit | Room | Date (MM:DD:YYYY) and Time Requested | Status | Pharmacist Name | Date (MM:DD:YYYY) and Time Completed");
-                Console.ForegroundColor = ConsoleColor.Yellow;
-                for (int i = 0; i < Program.notifAbortedRequests.Count; i++)
-                {
-                    if (Program.notifAbortedRequests[i].verifyUser(this.Username))
-                    {
-                        Console.WriteLine($"{Program.notifAbortedRequests[i].ReqId} | {Program.notifAbortedRequests[i].Username} | " +
-                            $"{Program.notifAbortedRequests[i].Name} | {Program.notifAbortedRequests[i].StkId} | {Program.notifAbortedRequests[i].ItemRequest} " +
-                            $"| {Program.notifAbortedRequests[i].Quantity} | {Program.notifAbortedRequests[i].QuantityUnit} | {Program.notifAbortedRequests[i].Room} " +
-                            $"| {Program.notifAbortedRequests[i].TimeRequested} | {(Program.notifAbortedRequests[i].IsAccepted ? "Approved" : "Rejected")} | {Program.notifAbortedRequests[i].PharmaName} | " +
-                            $"{Program.notifAbortedRequests[i].TimeCompleted}");
-                        Program.finishedRequests.Add(Program.notifAbortedRequests[i]);
-
-                        Console.WriteLine("\n");
-                    }
-
-                }
-                Program.notifAbortedRequests.RemoveAll(obj => obj.verifyUser(this.Username));
+                AnsiConsole.Write(table);
+                AnsiConsole.MarkupLine("[blue]Press any key to continue[/]");
+                Console.ReadKey();
+                table.Rows.Clear();
+                Program.clearScreen();
             }
+
 
             if (isExist1 || isExist2)
             {
                 Program.updateRequests();
                 Program.updateFinishedRequests();
             }
+            Program.clearScreen();
         }
 
         internal override void searchPendingRequests()
@@ -1702,58 +1732,74 @@ $"[yellow]{(tempPrescription? "Yes": "No")}[/]");
         {
             DateOnly today = DateOnly.FromDateTime(DateTime.Today);
 
-            bool isExist = false;
-            bool isExist2 = false;
+            Table table = new Table();
 
-            foreach(var stock in Program.stocks)
+            table.AddColumns("[green]Stock ID[/]", "[green]Item[/]", "[green]Quantity[/]",
+                "[green]Unit[/]", "[green]Shelf[/]", "[green]Expiration (MM:DD:YYYY)[/]"
+                ).BorderColor(Color.HotPink).Title("[red]WARNING: Almost Expired Items (within 7 days)[/]");
+
+
+            AnsiConsole.Status()
+            .Start("[MediumTurquoise]Checking for almost expired items, please wait[/]", ctx =>
+{
+    foreach (var stock in Program.stocks)
             {
-                if (stock.Expiration <= today && stock.HasExpiration)
+                if (stock.Expiration <= today.AddDays(7) && stock.HasExpiration && stock.Expiration > today)
                 {
-                    isExist = true;
-                }
-                else if (stock.Expiration <= today.AddDays(7) && stock.HasExpiration)
-                {
-                    isExist2 = true;
+                    table.AddRow(
+$"[yellow]{stock.StockId}[/]",
+$"[yellow]{stock.Item}[/]",
+$"[yellow]{stock.Quantity}[/]",
+$"[yellow]{stock.Unit}[/]",
+$"[yellow]{stock.Shelf}[/]",
+$"[yellow]{stock.Expiration}[/]");
                 }
 
-                if(isExist && isExist2)
-                {
-                    break;
-                }
+            }
+        });
+
+
+            if (table.Rows.Count != 0)
+            {
+                AnsiConsole.Write(table);
+                AnsiConsole.MarkupLine("[blue]Press any key to continue[/]");
+                Console.ReadKey();
+                table.Rows.Clear();
+                Program.clearScreen();
             }
 
-            if(isExist)
+            table.Title("[red]WARNING: Already Expired Items[/]");
+
+            AnsiConsole.Status()
+            .Start("[MediumTurquoise]Checking for expired items, please wait[/]", ctx =>
+{
+    foreach (var stock in Program.stocks)
+    {
+
+
+        if (stock.Expiration <= today && stock.HasExpiration)
+        {
+            table.AddRow(
+$"[yellow]{stock.StockId}[/]",
+$"[yellow]{stock.Item}[/]",
+$"[yellow]{stock.Quantity}[/]",
+$"[yellow]{stock.Unit}[/]",
+$"[yellow]{stock.Shelf}[/]",
+$"[yellow]{stock.Expiration}[/]");
+        }
+
+    }
+});
+            if (table.Rows.Count != 0)
             {
-                Console.ForegroundColor = ConsoleColor.Red;
-                Console.WriteLine("Already expired items\nStock ID | Item | Shelf | Quantity | Unit | Expiration Date (MM:DD:YYYY)");
-                Console.ForegroundColor = ConsoleColor.Yellow;
-                foreach (var stock in Program.stocks)
-                {
-                    if (stock.Expiration <= today && stock.HasExpiration)
-                    {
-                        Console.WriteLine($"{stock.StockId} | {stock.Item} | {stock.Shelf} | {stock.Quantity} | {stock.Unit} | {stock.Expiration}");
-                    }
-                }
+                AnsiConsole.Write(table);
+                AnsiConsole.MarkupLine("[blue]Press any key to continue[/]");
+                Console.ReadKey();
+                table.Rows.Clear();
+                Program.clearScreen();
             }
 
-            if (isExist2)
-            {
-                Console.ForegroundColor = ConsoleColor.Red;
-                Console.WriteLine("\nAlmost expired items (<= 7 days)\nStock ID | Item | Shelf | Quantity | Unit | Expiration Date (MM:DD:YYYY)");
-                Console.ForegroundColor = ConsoleColor.Yellow;
-                foreach (var stock in Program.stocks)
-                {
-                    if (stock.Expiration <= today.AddDays(7) && stock.HasExpiration)
-                    {
-                        Console.WriteLine($"{stock.StockId} | {stock.Item} | {stock.Shelf} | {stock.Quantity} | {stock.Unit} | {stock.Expiration}");
-                    }
-                }
-            }
-            Console.WriteLine();
 
-
-
-            
         }
     }
     
@@ -1871,7 +1917,7 @@ $"[yellow]{(tempPrescription? "Yes": "No")}[/]");
             }
             else
             {
-                Table table = new Table().AddColumns("[green]Username[/]", "[green]Name[/]", "[green]Password[/]", "[green]Account Type[/]").BorderColor(Color.HotPink).Title("[green]All User' Details[/]");
+                Table table = new Table().AddColumns("[green]Username[/]", "[green]Name[/]", "[green]Password[/]", "[green]Account Type[/]").BorderColor(Color.HotPink).Title("[green]All User Details[/]");
                 AnsiConsole.Status()
 .Start("[MediumTurquoise]Fetching users, please wait[/]", ctx =>
 {

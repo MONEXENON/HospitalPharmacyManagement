@@ -10,28 +10,6 @@ using System.Linq;
 using System.Net.Security;
 using System.Reflection.Emit;
 
-
-
-
-
-//to do list
-
-//improve item searching system - done
-//fix guestuser (copy revised searching system) - done
-//revise request rejection system (quantity)
-//revise finishedRequests file handling (do not load in memory)
-//improve ui with spectre
-//add graph reports
-//add all district hospitals
-
-//todays to do list
-/* modify displayHeader and clear screen - done
- * add proper file handling in finished requests
- * revise request rejection system
- * figure out how to create tables in spectre especially on finished requests
- * improve ui on the log in panel - done
-*/
-
 namespace HospitalPharmacyManagement
 {
     internal class Program
@@ -39,8 +17,14 @@ namespace HospitalPharmacyManagement
         //file paths
 
         internal static int currentBranchIndex;
-        internal static List<string> branchesName = new List<string> { "Cebu Provincial Hospital - Balamban" , "Cebu Provincial Hospital - Bogo" , "Cebu Provincial Hospital - Carcar" , "Cebu Provincial Hospital - Danao" };
-        internal static List<string> branchesPath = new List<string> { "CebuProvincialHospital_Balamban" , "CebuProvincialHospital_Bogo" , "CebuProvincialHospital_Carcar" , "CebuProvincialHospital_Danao" };
+        internal static List<string> branchesName = new List<string> { "Cebu Provincial Hospital - Balamban" , "Cebu Provincial Hospital - Bogo" , "Cebu Provincial Hospital - Carcar" , "Cebu Provincial Hospital - Danao",
+        "Bantayan District Hospital", "Daanbantayan District Hospital","Tuburan District Hospital", "Barili District Hospital", "Badian District Hospital",
+        "Minglanilla District Hospital", "Oslob District Hospital", "Jose Ma. Borromeo Memorial Hospital - Pinamungajan", "Juan Dosado Memorial Hospital - Sogod",
+        "Ricardo Maningo Memorial Hospital - Camotes", "Isidro Kintanar Memorial Hospital - Argao", "Mariano Cuenco Memorial Hospital - Malabuyoc" };
+        internal static List<string> branchesPath = new List<string> { "CebuProvincialHospital_Balamban" , "CebuProvincialHospital_Bogo" , "CebuProvincialHospital_Carcar" , "CebuProvincialHospital_Danao",
+        "BantayanDistrictHospital","DaanbantayanDistrictHospital","TuburanDistrictHospital", "BariliDistrictHospital", "BadianDistrictHospital",
+        "MinglanillaDistrictHospital", "OslobDistrictHospital", "JoseMaBorromeoMemorialHospital_Pinamungajan", "JuanDosadoMemorialHospital_Sogod",
+        "RicardoManingoMemorialHospital_Camotes", "IsidroKintanarMemorialHospital_Argao", "MarianoCuencoMemorialHospital_Malabuyoc" };
         internal static string currentBranchPath = "";
 
         internal static string administratorPath() { return Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "csvFiles", currentBranchPath, "administrator.csv"); }
@@ -753,7 +737,7 @@ namespace HospitalPharmacyManagement
                 .AddChoices(
                     ("Log in - Main Administrator", 0)
                 )
-                .AddChoiceGroup(("[green]Branches[/]", -1), branchItems)
+                .AddChoiceGroup(("[green]Branches[/]", -1), branchItems).PageSize(18)
             );
             var (label, action) = prompt;
 
