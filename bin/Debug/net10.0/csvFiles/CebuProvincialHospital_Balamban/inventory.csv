@@ -1,1 +1,2 @@
 StockId,Item,Quantity,Unit,Shelf,HasExpiration,Expiration
+stk0,face masks,100,pieces,F6,False,11/12/2026

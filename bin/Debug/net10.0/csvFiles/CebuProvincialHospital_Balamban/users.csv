@@ -1,2 +1,3 @@
 UserName,Name,Password,IsPharmacist
-
+usr0,John,123,True
+usr1,Jason,123,False
