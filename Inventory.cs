@@ -177,12 +177,13 @@ namespace HospitalPharmacyManagement
         //shelf - where it is located
         private string unit, item, stockId , shelf;
 
-        DateOnly expiration;
+        private DateOnly expiration;
         private double quantity;
-        bool hasExpiration;
+        bool hasExpiration , reqPrescription;
+        //reqPrescription - requires precription (for guest)
 
 
-        internal Stock(string stockId, string item, double quantity, string unit, string shelf , bool hasExpiration ,DateOnly expiration)
+        internal Stock(string stockId, string item, double quantity, string unit, string shelf , bool hasExpiration ,DateOnly expiration, bool reqPrescription)
         {
             this.stockId = stockId;
             this.item = item;
@@ -191,6 +192,12 @@ namespace HospitalPharmacyManagement
             this.shelf = shelf;
             this.expiration = expiration;
             this.hasExpiration = hasExpiration;
+            this.reqPrescription = reqPrescription;
+        }
+
+        internal bool ReqPrescription
+        {
+            get { return this.reqPrescription; }
         }
 
         internal DateOnly Expiration
@@ -216,6 +223,12 @@ namespace HospitalPharmacyManagement
         {
 
             this.unit = unit;
+        }
+
+        internal void modifyShelf(string shelf)
+        {
+
+            this.shelf = shelf;
         }
         internal void modifyQuantity(double modValue)
         {

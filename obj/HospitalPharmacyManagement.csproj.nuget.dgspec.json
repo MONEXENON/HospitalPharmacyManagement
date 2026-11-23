@@ -47,6 +47,10 @@
             "CsvHelper": {
               "target": "Package",
               "version": "[33.1.0, )"
+            },
+            "Spectre.Console": {
+              "target": "Package",
+              "version": "[0.57.2, )"
             }
           },
           "imports": [
