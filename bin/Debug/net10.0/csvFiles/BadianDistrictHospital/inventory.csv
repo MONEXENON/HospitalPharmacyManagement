@@ -1,1 +1,21 @@
 StockId,Item,Quantity,Unit,Shelf,HasExpiration,Expiration,ReqPrescription
+stk0,Sitagliptin 50mg Tablets,105,boxes,Z09,True,07/05/2030,True
+stk1,Metoprolol 50mg Tablets,103,strips,U08,True,08/11/2026,True
+stk2,Wrist Splint,127,pieces,C24,False,01/01/2000,False
+stk3,Antacid Chewable Tablets,25,boxes,Y05,True,07/17/2027,False
+stk4,Aloe Vera Burn Gel,86,tubes,W08,True,07/07/2027,False
+stk5,Vitamin B-Complex Tablets,148,strips,W18,True,09/12/2030,False
+stk6,Gabapentin 300mg Capsules,39,boxes,U03,True,10/22/2028,True
+stk7,Zinc Oxide Diaper Cream,198,tubes,T08,True,10/11/2027,False
+stk8,Surgical Face Masks,14,boxes,J04,True,05/21/2030,False
+stk9,Manual Breast Pump,160,pieces,B24,False,01/01/2000,False
+stk10,Naproxen 275mg Tablets,95,bottles,P07,True,12/24/2026,False
+stk11,Ferrous Sulfate 325mg Tablets,68,boxes,O08,True,04/22/2028,False
+stk12,Disposable Nitrile Gloves,16,packs,Y23,True,03/27/2026,False
+stk13,Dextromethorphan Cough Syrup,171,bottles,U10,True,10/17/2027,False
+stk14,Ondansetron 4mg Tablets,14,bottles,S12,True,09/13/2030,True
+stk15,Sterile Gauze Pads,37,packs,A01,True,03/19/2027,False
+stk16,Electric Heating Pad,145,pieces,N06,False,01/01/2000,False
+stk17,Menthol Muscle Rub,77,tubes,Z15,True,10/20/2030,False
+stk18,Tobramycin Eye Drops,120,bottles,A11,True,01/19/2027,True
+stk19,Medical Adhesive Tape,49,rolls,W16,True,08/21/2026,False

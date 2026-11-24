@@ -1,1 +1,21 @@
 StockId,Item,Quantity,Unit,Shelf,HasExpiration,Expiration,ReqPrescription
+stk0,Pill Cutter,21,pieces,Q07,False,01/01/2000,False
+stk1,Famotidine 20mg Tablets,70,boxes,L09,True,11/20/2027,False
+stk2,Amoxicillin-Clavulanate 625mg Tablets,68,strips,G15,True,01/01/2028,True
+stk3,Ramipril 5mg Capsules,44,strips,C16,True,04/23/2028,True
+stk4,Metronidazole 500mg Tablets,27,bottles,P19,True,10/04/2029,True
+stk5,Montelukast 10mg Tablets,85,strips,A19,True,08/26/2026,True
+stk6,Ankle Support,169,pieces,R16,False,01/01/2000,False
+stk7,Oral Contraceptive Pills,116,packs,U25,True,06/25/2028,True
+stk8,Atorvastatin 20mg Tablets,25,bottles,Q09,True,08/25/2026,True
+stk9,Vitamin C 500mg Tablets,170,boxes,L18,True,04/28/2027,False
+stk10,Lip Balm,148,tubes,Q18,True,01/12/2027,False
+stk11,Hot Water Bottle,116,pieces,X04,False,01/01/2000,False
+stk12,Wrist Blood Pressure Monitor,134,pieces,X24,False,01/01/2000,False
+stk13,Glucometer Device,33,pieces,G07,False,01/01/2000,False
+stk14,Fish Oil 1000mg Capsules,77,boxes,B10,True,02/24/2027,False
+stk15,Zinc 20mg Tablets,26,bottles,C25,True,08/12/2027,False
+stk16,Salbutamol Inhaler,124,inhalers,R18,True,05/26/2028,True
+stk17,Povidone-Iodine Solution,170,bottles,U01,True,01/20/2029,False
+stk18,Prednisolone 5mg Tablets,172,boxes,Q05,True,02/08/2030,True
+stk19,Pregnancy Test Kit,53,kits,U07,True,06/05/2030,False

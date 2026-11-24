@@ -1,1 +1,21 @@
 StockId,Item,Quantity,Unit,Shelf,HasExpiration,Expiration,ReqPrescription
+stk0,Antiseptic Mouthwash,146,bottles,A23,True,03/01/2026,False
+stk1,Levothyroxine 50mcg Tablets,110,bottles,T09,True,06/24/2029,True
+stk2,Clotrimazole Cream,168,tubes,V02,True,09/21/2028,False
+stk3,Spironolactone 25mg Tablets,172,boxes,O04,True,12/15/2030,True
+stk4,Insulin Glargine Pen,117,pens,M01,True,10/12/2030,True
+stk5,Blood Glucose Test Strips,177,boxes,D20,True,07/29/2026,False
+stk6,Nasal Aspirator,91,pieces,N12,False,01/01/2000,False
+stk7,Diazepam 5mg Tablets,112,strips,T22,True,02/21/2030,True
+stk8,Urinal Bottle,163,pieces,O14,False,01/01/2000,False
+stk9,Cefixime 200mg Capsules,57,strips,H11,True,05/07/2030,True
+stk10,Ibuprofen 400mg Tablets,32,boxes,Z18,True,08/25/2026,False
+stk11,Zolpidem 10mg Tablets,79,boxes,Z14,True,12/14/2026,True
+stk12,Omeprazole 20mg Capsules,28,bottles,X12,True,07/15/2029,False
+stk13,Warfarin 5mg Tablets,166,bottles,W05,True,07/08/2029,True
+stk14,Insulin Aspart Pen,35,pens,M17,True,09/03/2026,True
+stk15,Adhesive Bandages,159,packs,H01,True,08/25/2027,False
+stk16,Pulse Oximeter,121,pieces,D13,False,01/01/2000,False
+stk17,Bisacodyl 5mg Tablets,54,strips,L02,True,08/24/2030,False
+stk18,Sunscreen SPF 50,183,tubes,H25,True,03/14/2029,False
+stk19,Calamine Lotion,136,bottles,P14,True,07/30/2026,False

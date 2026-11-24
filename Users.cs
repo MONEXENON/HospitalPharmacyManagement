@@ -395,7 +395,7 @@ $"[yellow]{Program.stocks[i].Quantity}[/]",
 $"[yellow]{Program.stocks[i].Unit}[/]",
 $"[yellow]{Program.stocks[i].Shelf}[/]",
 $"[yellow]{(Program.stocks[i].HasExpiration? Program.stocks[i].Expiration : "None")}[/]",
-$"[yellow]{Program.stocks[i].ReqPrescription}[/]"
+$"[yellow]{(Program.stocks[i].ReqPrescription? "Yes" : "No")}[/]"
 
 
 );
@@ -1707,7 +1707,7 @@ $"[yellow]{(tempPrescription? "Yes": "No")}[/]");
 
             for (int i = 0; i < similarItemsName.Count; i++)
             {
-                table.AddRow($"[yellow]{similarItemsName[i]}[/]", $"[yellow]{similarItemsQuantity[i]}[/]", $"[yellow]{similarItemsUnit[i]}[/]", $"{(similarItemsPres[i] ? "Yes" : "No")}", $"[yellow]{similarItemsBranch[i]}[/]");
+                table.AddRow($"[yellow]{similarItemsName[i]}[/]", $"[yellow]{similarItemsQuantity[i]}[/]", $"[yellow]{similarItemsUnit[i]}[/]", $"[yellow]{(similarItemsPres[i] ? "Yes" : "No")}[/]", $"[yellow]{similarItemsBranch[i]}[/]");
 
             }
 

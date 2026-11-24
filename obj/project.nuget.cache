@@ -1,12 +1,13 @@
 {
   "version": 2,
-  "dgSpecHash": "mZbX+IrmDKc=",
+  "dgSpecHash": "MwL8voZq8mo=",
   "success": true,
-  "projectFilePath": "C:\\Users\\Reymund\\source\\repos\\HospitalPharmacyManagement\\HospitalPharmacyManagement.csproj",
+  "projectFilePath": "/home/Reymund/GitHub/HospitalPharmacyManagement/HospitalPharmacyManagement.csproj",
   "expectedPackageFiles": [
-    "C:\\Users\\Reymund\\.nuget\\packages\\csvhelper\\33.1.0\\csvhelper.33.1.0.nupkg.sha512",
-    "C:\\Users\\Reymund\\.nuget\\packages\\spectre.console\\0.57.2\\spectre.console.0.57.2.nupkg.sha512",
-    "C:\\Users\\Reymund\\.nuget\\packages\\spectre.console.ansi\\0.57.2\\spectre.console.ansi.0.57.2.nupkg.sha512"
+    "/home/Reymund/.nuget/packages/csvhelper/33.1.0/csvhelper.33.1.0.nupkg.sha512",
+    "/home/Reymund/.nuget/packages/spectre.console/0.57.2/spectre.console.0.57.2.nupkg.sha512",
+    "/home/Reymund/.nuget/packages/spectre.console.ansi/0.57.2/spectre.console.ansi.0.57.2.nupkg.sha512",
+    "/home/Reymund/.nuget/packages/microsoft.aspnetcore.app.ref/10.0.11/microsoft.aspnetcore.app.ref.10.0.11.nupkg.sha512"
   ],
   "logs": []
 }

@@ -1,1 +1,21 @@
 StockId,Item,Quantity,Unit,Shelf,HasExpiration,Expiration,ReqPrescription
+stk0,Colchicine 0.5mg Tablets,47,bottles,N09,True,09/25/2030,True
+stk1,Baby Gripe Water,126,bottles,J16,True,04/03/2027,False
+stk2,Saline Nasal Spray,174,bottles,N13,True,01/06/2030,False
+stk3,Doxycycline 100mg Capsules,165,boxes,N15,True,12/26/2028,True
+stk4,First Aid Kit Box,156,boxes,K03,False,01/01/2000,False
+stk5,Glimepiride 2mg Tablets,69,bottles,H20,True,08/02/2027,True
+stk6,Lisinopril 10mg Tablets,89,bottles,K07,True,01/19/2026,True
+stk7,Calcium with Vitamin D Tablets,173,bottles,C11,True,09/10/2029,False
+stk8,Walking Cane,117,pieces,G22,False,01/01/2000,False
+stk9,Tramadol 50mg Capsules,81,strips,N24,True,11/18/2028,True
+stk10,Mefenamic Acid 500mg Capsules,129,bottles,P11,True,10/24/2026,False
+stk11,Vitamin D3 1000 IU Capsules,15,boxes,K09,True,08/20/2029,False
+stk12,Throat Lozenges,143,packs,L03,True,08/09/2028,False
+stk13,Telmisartan 40mg Tablets,47,bottles,L07,True,07/19/2029,True
+stk14,Furosemide 40mg Tablets,62,strips,I20,True,12/02/2027,True
+stk15,Lumbar Support Belt,38,pieces,X14,False,01/01/2000,False
+stk16,Nebulizer Machine,105,pieces,A22,False,01/01/2000,False
+stk17,Rubbing Alcohol 70%,58,bottles,B25,True,12/11/2027,False
+stk18,Methylprednisolone 4mg Tablets,139,bottles,D04,True,09/30/2028,True
+stk19,Latanoprost Eye Drops,43,bottles,Y22,True,03/08/2030,True

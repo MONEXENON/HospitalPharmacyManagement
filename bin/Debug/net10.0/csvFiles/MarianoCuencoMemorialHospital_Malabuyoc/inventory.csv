@@ -1,1 +1,21 @@
 StockId,Item,Quantity,Unit,Shelf,HasExpiration,Expiration,ReqPrescription
+stk0,Lubricating Eye Drops,186,bottles,I05,True,09/30/2027,False
+stk1,Condoms,190,packs,X07,True,06/18/2028,False
+stk2,Lancets,185,boxes,N16,True,08/03/2030,False
+stk3,Lamotrigine 100mg Tablets,189,bottles,L08,True,07/06/2030,True
+stk4,Simethicone Drops,74,bottles,C19,True,09/07/2029,False
+stk5,Reading Glasses,188,pairs,K04,False,01/01/2000,False
+stk6,Aspirin 80mg Tablets,85,boxes,S22,True,08/27/2029,False
+stk7,Pantoprazole 40mg Tablets,31,strips,Z12,True,06/28/2027,True
+stk8,Stethoscope,69,pieces,M23,False,01/01/2000,False
+stk9,Medical Scissors,98,pieces,A14,False,01/01/2000,False
+stk10,Fluconazole 150mg Capsule,61,bottles,W06,True,08/25/2027,True
+stk11,Ciprofloxacin 500mg Tablets,143,boxes,H21,True,08/14/2028,True
+stk12,Medicated Oil,188,bottles,V17,True,01/10/2027,False
+stk13,Multivitamin Tablets,162,strips,V03,True,12/19/2029,False
+stk14,Moisturizing Lotion,122,bottles,K01,True,03/26/2026,False
+stk15,Weekly Pill Organizer,92,pieces,O11,False,01/01/2000,False
+stk16,Digital Weighing Scale,130,pieces,L16,False,01/01/2000,False
+stk17,Rosuvastatin 10mg Tablets,13,strips,R15,True,03/08/2029,True
+stk18,Celecoxib 200mg Capsules,64,boxes,O01,True,01/14/2027,True
+stk19,Reusable Ice Pack,13,pieces,K21,False,01/01/2000,False

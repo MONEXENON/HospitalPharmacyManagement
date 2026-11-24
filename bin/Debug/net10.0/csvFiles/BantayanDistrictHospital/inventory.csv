@@ -1,1 +1,21 @@
 StockId,Item,Quantity,Unit,Shelf,HasExpiration,Expiration,ReqPrescription
+stk0,Mupirocin Ointment,43,tubes,J13,True,03/22/2027,True
+stk1,Clopidogrel 75mg Tablets,151,boxes,Y18,True,06/30/2026,True
+stk2,Knee Brace,191,pieces,K12,False,01/01/2000,False
+stk3,Loratadine 10mg Tablets,23,boxes,N23,True,08/05/2029,False
+stk4,Digital Thermometer,127,pieces,S15,False,01/01/2000,False
+stk5,Medical Penlight,10,pieces,N11,False,01/01/2000,False
+stk6,Sertraline 50mg Tablets,179,boxes,C06,True,12/28/2030,True
+stk7,Tamsulosin 0.4mg Capsules,143,strips,P16,True,02/02/2029,True
+stk8,Amoxicillin 500mg Capsules,142,bottles,B04,True,07/18/2030,True
+stk9,Diphenhydramine 25mg Capsules,185,strips,V08,True,05/13/2026,False
+stk10,Cetirizine 10mg Tablets,180,boxes,W02,True,01/18/2027,False
+stk11,Azithromycin 500mg Tablets,80,bottles,D02,True,08/08/2026,True
+stk12,Folding Crutches,13,pairs,P25,False,01/01/2000,False
+stk13,Hydrogen Peroxide 3%,70,bottles,Y25,True,02/04/2028,False
+stk14,Allopurinol 100mg Tablets,192,boxes,A05,True,03/14/2027,True
+stk15,Amlodipine 5mg Tablets,77,bottles,R25,True,11/25/2030,True
+stk16,Metformin 500mg Tablets,155,boxes,O20,True,10/14/2028,True
+stk17,Escitalopram 10mg Tablets,13,strips,E03,True,11/25/2028,True
+stk18,Wheelchair,144,pieces,H09,False,01/01/2000,False
+stk19,Loperamide 2mg Capsules,200,boxes,X18,True,01/18/2026,False

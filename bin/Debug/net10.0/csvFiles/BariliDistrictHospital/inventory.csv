@@ -1,1 +1,21 @@
 StockId,Item,Quantity,Unit,Shelf,HasExpiration,Expiration,ReqPrescription
+stk0,Bisoprolol 5mg Tablets,128,bottles,F23,True,11/17/2026,True
+stk1,Peak Flow Meter,107,pieces,E20,False,01/01/2000,False
+stk2,Glibenclamide 5mg Tablets,44,bottles,H19,True,02/05/2030,True
+stk3,Isosorbide Mononitrate 30mg Tablets,94,strips,W25,True,08/16/2030,True
+stk4,Clindamycin 300mg Capsules,31,strips,C07,True,09/04/2030,True
+stk5,Simvastatin 20mg Tablets,100,bottles,I03,True,06/12/2030,True
+stk6,Fluoride Toothpaste,113,tubes,E08,True,09/18/2030,False
+stk7,Cefalexin 500mg Capsules,143,boxes,E23,True,06/14/2030,True
+stk8,Herbal Cough Syrup,94,bottles,F14,True,12/05/2029,False
+stk9,Ear Drops,111,bottles,K08,True,06/28/2029,False
+stk10,Tweezers,119,pieces,R02,False,01/01/2000,False
+stk11,Inhaler Spacer,109,pieces,F17,False,01/01/2000,False
+stk12,Nasal Decongestant Spray,95,bottles,E04,True,04/04/2028,False
+stk13,Lancing Device,63,pieces,U17,False,01/01/2000,False
+stk14,Hand Sanitizer Gel,127,tubes,Q21,True,05/10/2030,False
+stk15,Infrared Forehead Thermometer,15,pieces,R10,False,01/01/2000,False
+stk16,Sildenafil 50mg Tablets,16,bottles,R19,True,03/01/2028,True
+stk17,Carbamazepine 200mg Tablets,62,bottles,O07,True,07/31/2027,True
+stk18,Paracetamol 500mg Tablets,64,bottles,H14,True,08/06/2028,False
+stk19,Oral Rehydration Salts,109,sachets,S02,True,05/10/2026,False

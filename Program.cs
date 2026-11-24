@@ -1410,7 +1410,7 @@ namespace HospitalPharmacyManagement
 
                     for (int i = 0; i < similarItemsName.Count; i++)
                     {
-                        table.AddRow($"[yellow]{similarItemsName[i]}[/]", $"[yellow]{similarItemsQuantity[i]}[/]", $"[yellow]{similarItemsUnit[i]}[/]", $"{(similarItemsPres[i] ? "Yes" : "No")}", $"[yellow]{similarItemsBranch[i]}[/]");
+                        table.AddRow($"[yellow]{similarItemsName[i]}[/]", $"[yellow]{similarItemsQuantity[i]}[/]", $"[yellow]{similarItemsUnit[i]}[/]", $"[yellow]{(similarItemsPres[i] ? "Yes" : "No")}[/]", $"[yellow]{similarItemsBranch[i]}[/]");
 
                     }
 
@@ -1443,7 +1443,7 @@ namespace HospitalPharmacyManagement
             Console.ForegroundColor = ConsoleColor.Yellow;
             Console.Write("==================================================================\n||");
             Console.ForegroundColor = ConsoleColor.Magenta;
-            Console.Write("Cebu Provincial Hospital Pharmacy ");
+            Console.Write("Cebu Province Hospital Pharmacies ");
             Console.ForegroundColor = ConsoleColor.Blue;
             Console.Write("Inventory and Request System");
             Console.ForegroundColor = ConsoleColor.Yellow;
